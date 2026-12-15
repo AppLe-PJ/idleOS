@@ -476,6 +476,7 @@ function Meadow({ n }) {
 }
 const Blossom = gg;
 function FriendSurface({ g, n, open }) {
+  const sleeping = tileId && currentFrame?.spec.sleep;
   const [message, say] = k.useState(""),
     timeout = k.useRef();
   k.useEffect(() => () => clearTimeout(timeout.current), []);
@@ -495,7 +496,13 @@ function FriendSurface({ g, n, open }) {
     >
       <div className="speech" aria-live="polite">
         {message ||
-          (g.timer.end ? "我陪你一起專心。" : g.paused ? "休息一下，聽聽風吧。" : advice(g))}
+          (sleeping
+            ? "讓我睡一下，晚點見。"
+            : g.timer.end
+              ? "我陪你一起專心。"
+              : g.paused
+                ? "休息一下，聽聽風吧。"
+                : advice(g))}
       </div>
       <button
         className="pet"
@@ -509,7 +516,10 @@ function FriendSurface({ g, n, open }) {
             <Blossom index={g.flower} />
           </span>
         )}
-        <ClassicSprout mood={message ? "happy" : mood(g)} level={Math.min(n, 2)} />
+        <ClassicSprout
+          mood={message ? "happy" : sleeping ? "sleepy" : mood(g)}
+          level={Math.min(n, 2)}
+        />
       </button>
       <form
         onSubmit={(e) => {

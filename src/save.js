@@ -31,9 +31,14 @@ async function loadSave() {
     : (localStorage.getItem(saveKey) ??
       localStorage.getItem("idle.os.v2") ??
       localStorage.getItem("idle.os.v1"));
-  if(a&&!native&&!JSON.parse(a).desktopVersion&&localStorage.getItem("idle.os.before-desktop")===null)
-    localStorage.setItem("idle.os.before-desktop",a);
-  const result= a
+  if (
+    a &&
+    !native &&
+    !JSON.parse(a).desktopVersion &&
+    localStorage.getItem("idle.os.before-desktop") === null
+  )
+    localStorage.setItem("idle.os.before-desktop", a);
+  const result = a
     ? migrate(a)
     : {
         version: 3,
@@ -44,7 +49,7 @@ async function loadSave() {
         pin: !0,
         sound: preferences,
       };
-  return {...result,desktopVersion:1};
+  return { ...result, desktopVersion: 1 };
 }
 function migrate(a) {
   const i = JSON.parse(a);
@@ -87,7 +92,10 @@ function migrate(a) {
   }
   return ((i.sound = { ...preferences, ...i.sound }), (i.version = 3), i);
 }
-let ky = Promise.resolve();
+// At most one in-flight transaction and one pending snapshot. Callers wait for
+// the transaction that includes their change, even during a burst of input.
+let ky = Promise.resolve(),
+  queuedWrite;
 function persist(a) {
   if (artOnly || tileId) return Promise.resolve();
   const i = JSON.stringify(a);
@@ -97,6 +105,18 @@ function persist(a) {
     } catch (o) {
       return Promise.reject(o);
     }
-  const r = ky.then(() => W("write_state", { state: i }));
-  return ((ky = r.catch(() => {})), r);
+  if (queuedWrite) {
+    queuedWrite.state = i;
+    return queuedWrite.done;
+  }
+  const next = {
+    state: i,
+    done: ky.then(() => {
+      queuedWrite = undefined;
+      return W("write_state", { state: next.state });
+    }),
+  };
+  queuedWrite = next;
+  ky = next.done.catch(() => {});
+  return next.done;
 }

@@ -50,7 +50,7 @@ function DisplaySettings({ prefs }) {
         />
         {prefs.hue}°
       </label>
-      <p>工作環境 · 兩種佈局與效能模式</p>
+      <p>{isHost ? "工作台預設 · 桌面配置另存於工作空間" : "工作環境 · 兩種佈局與效能模式"}</p>
       <div className="seg">
         <button
           onClick={() => {
@@ -70,7 +70,7 @@ function DisplaySettings({ prefs }) {
           disabled={!workspace}
           onClick={() => {
             modify({ boards: workspace.boards });
-            settings({ mode: workspace.mode, power: workspace.power });
+            if (!isHost) settings({ mode: workspace.mode, power: workspace.power });
             toast("已套用預設");
           }}
         >

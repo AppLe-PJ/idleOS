@@ -69,6 +69,10 @@ function playCue(a) {
 }
 function feedback(a, i, r) {
   if ((playCue(a), !i)) return;
+  if (typeof shareEffect !== "undefined") shareEffect(a, i, r);
+  visualCue(a, i, r);
+}
+function visualCue(a, i, r) {
   const o = document.querySelector('[data-testid="' + i + '"]');
   if (
     o &&

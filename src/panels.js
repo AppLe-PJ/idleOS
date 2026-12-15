@@ -1,6 +1,6 @@
 const Tp = {
   ...ds,
-  desktop:"桌面元件",
+  desktop: "桌面元件",
   skins: "外觀收藏",
   reconstruction: "系統重構",
   control: "生產調度",
@@ -20,7 +20,13 @@ function Panels({ panel: a, close: i, open: r }) {
   return (
     k.useEffect(() => {
       const v = o.current;
-      return (v.showModal(), () => {v.close();if(a==="desktop"&&editing)editDesktop(false)});
+      return (
+        v.showModal(),
+        () => {
+          v.close();
+          if (a === "desktop" && editing) editDesktop(false);
+        }
+      );
     }, []),
     c.jsx("dialog", {
       className: "modal-" + a,
@@ -43,7 +49,7 @@ function Panels({ panel: a, close: i, open: r }) {
               }),
             ],
           }),
-          isHost&&a==="desktop"&&c.jsx(DesktopPanel,{g:m}),
+          isHost && a === "desktop" && c.jsx(DesktopPanel, { g: m }),
           a in ds && c.jsx(Utilities, { panel: a, open: r, close: i }),
           a === "library" &&
             c.jsxs(c.Fragment, {
@@ -179,49 +185,57 @@ function Panels({ panel: a, close: i, open: r }) {
                   );
                 }),
                 c.jsx("p", { children: "效能模式" }),
-                ["normal", "eco", "gaming"].map((v, x) =>
-                  c.jsxs(
-                    "button",
-                    {
-                      className: "row",
-                      onClick: () => settings({ power: v }),
-                      children: [
-                        c.jsxs("div", {
-                          className: "spacer",
+                isHost
+                  ? c.jsx(PowerControls, {})
+                  : ["normal", "eco", "gaming"].map((v, x) =>
+                      c.jsxs(
+                        "button",
+                        {
+                          className: "row",
+                          onClick: () => settings({ power: v }),
                           children: [
-                            c.jsx("b", {
-                              children: ["標準", "低耗能", "遊戲模式"][x],
-                            }),
-                            c.jsx("small", {
+                            c.jsxs("div", {
+                              className: "spacer",
                               children: [
-                                "每秒更新，開啟動態效果",
-                                "每 3 秒更新，減少取樣並暫停動畫",
-                                "每 5 秒更新，停用監控、動畫和置頂",
-                              ][x],
+                                c.jsx("b", {
+                                  children: ["標準", "低耗能", "遊戲模式"][x],
+                                }),
+                                c.jsx("small", {
+                                  children: [
+                                    "每秒更新，開啟動態效果",
+                                    "每 3 秒更新，減少取樣並暫停動畫",
+                                    "每 5 秒更新，停用監控、動畫和置頂",
+                                  ][x],
+                                }),
+                              ],
                             }),
+                            f.power === v && c.jsx(Da, { size: 18 }),
                           ],
+                        },
+                        v,
+                      ),
+                    ),
+                isHost
+                  ? c.jsx("button", {
+                      className: "row",
+                      onClick: () => r("desktop"),
+                      children: "獨立桌面元件與系統匣設定",
+                    })
+                  : c.jsxs("div", {
+                      className: "row",
+                      children: [
+                        c.jsx("b", {
+                          className: "spacer",
+                          children: "桌面模式置頂",
                         }),
-                        f.power === v && c.jsx(Da, { size: 18 }),
+                        c.jsx(Op, {
+                          name: "桌面模式置頂",
+                          on: f.pin,
+                          disabled: f.power === "gaming",
+                          click: () => settings({ pin: !f.pin }),
+                        }),
                       ],
-                    },
-                    v,
-                  ),
-                ),
-                isHost?c.jsx("button",{className:"row",onClick:()=>r("desktop"),children:"獨立桌面元件與系統匣設定"}):                c.jsxs("div", {
-                  className: "row",
-                  children: [
-                    c.jsx("b", {
-                      className: "spacer",
-                      children: "桌面模式置頂",
                     }),
-                    c.jsx(Op, {
-                      name: "桌面模式置頂",
-                      on: f.pin,
-                      disabled: f.power === "gaming",
-                      click: () => settings({ pin: !f.pin }),
-                    }),
-                  ],
-                }),
                 c.jsxs("div", {
                   className: "row",
                   children: [

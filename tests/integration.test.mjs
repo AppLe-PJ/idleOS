@@ -65,30 +65,39 @@ async function bounds(p) {
   );
   assert.deepEqual(errors, []);
 }
-for (const version of ["0.3", "0.3.1"])
+for (const version of ["0.3", "0.3.1", "0.3.2"])
   test("migrate actual " + version + " HTML with both slots", () =>
-    visit("releases/IDLE.OS-V" + version + ".html", async (p, read, reload) => {
-      await p.getByTestId("core").getByText("升級").click();
-      await p.getByTitle("偏好設定").click();
-      await p.getByText("薄荷", { exact: true }).click();
-      await p.getByText("開發者模式").click();
-      await p.getByText("進入測試存檔").click();
-      await p.getByText(/展示全部/).click();
-      const old = await read();
-      await reload();
-      await p.locator(".ex-core").waitFor();
-      await p.getByTitle("暫停運算").click();
-      const saved = await read();
-      assert.equal(saved.main.game.core, 2);
-      assert.equal(saved.sound.hue, 159);
-      assert.deepEqual(saved.lab.game, {
-        overflow: false,
-        recovered: 0,
-        surplus: 0,
-        ...old.lab.game,
-      });
-      assert.deepEqual(saved.main.boards, old.main.boards);
-    }),
+    visit(
+      version === "0.3.2"
+        ? "releases/0.3.2/IDLE.OS.html"
+        : "releases/IDLE.OS-V" + version + ".html",
+      async (p, read, reload) => {
+        await p.getByTestId("core").getByText("升級").click();
+        await p.getByTitle("偏好設定").click();
+        await p.getByText("薄荷", { exact: true }).click();
+        await p.getByText("開發者模式").click();
+        await p.getByText("進入測試存檔").click();
+        await p.getByText(/展示全部/).click();
+        const old = await read();
+        await reload();
+        await p.locator(".ex-core").waitFor();
+        await p.getByTitle("暫停運算").click();
+        const saved = await read();
+        assert.deepEqual(
+          await p.evaluate(() => JSON.parse(localStorage["idle.os.before-desktop"])),
+          old,
+        );
+        assert.equal(saved.main.game.core, 2);
+        assert.equal(saved.sound.hue, 159);
+        assert.deepEqual(saved.lab.game, {
+          overflow: false,
+          recovered: 0,
+          surplus: 0,
+          ...old.lab.game,
+        });
+        assert.deepEqual(saved.main.boards, old.main.boards);
+      },
+    ),
   );
 test("art room: 22 surfaces, 6 ranks, 3 sizes, interaction without storage", () =>
   visit(art, async (p) => {

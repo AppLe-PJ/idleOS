@@ -82,6 +82,7 @@ fn sync(main: Window, items: Vec<Surface>, visible: bool) -> tauri::Result<()> {
                 .decorations(false)
                 .shadow(false)
                 .transparent(true)
+                .background_color(tauri::window::Color(0, 0, 0, 0))
                 .skip_taskbar(true)
                 .focused(false)
                 .visible(false)
@@ -215,7 +216,9 @@ pub fn install(app: &tauri::App) -> tauri::Result<()> {
         ("hide", "隱藏所有元件"),
         ("edit", "桌面編輯"),
         ("recover", "恢復滑鼠操作"),
-        ("space", "切換工作空間"),
+        ("space", "管理工作空間"),
+        ("next", "下一個工作空間"),
+        ("gaming", "Gaming · 隱藏並繼續生產"),
         ("performance", "效能模式"),
         ("pause", "暫停／恢復動畫"),
         ("settings", "偏好設定"),

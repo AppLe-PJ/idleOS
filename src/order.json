@@ -35,5 +35,8 @@
   "full/wardrobe.jsx",
   "desktop/runtime.tsx",
   "desktop/editor.tsx",
+  "desktop/profiles.tsx",
+  "desktop/monitors.ts",
+  "desktop/performance.tsx",
   "app.js"
 ]
