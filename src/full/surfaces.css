@@ -782,3 +782,21 @@
     opacity: 0.9;
   }
 }
+/* Keep idle glass still between game ticks. Quantize slow motion without touching click feedback. */
+.ex .cpuFace .field.flowing > g {
+  animation-timing-function: steps(76);
+}
+.ex .pet .bob:not(.happy *) {
+  animation-timing-function: steps(24);
+}
+.ex .gemsFloat,
+.ex .ripples,
+.ex .geoWave {
+  animation-timing-function: steps(24);
+}
+.ex :is(.rail div, .cellRing circle, .constellation path, .pace rect) {
+  transition-timing-function: steps(8);
+}
+.app[data-motion="light"] .ex :is(.rail div, .cellRing circle, .constellation path, .pace rect) {
+  transition: none;
+}

@@ -95,13 +95,17 @@ function feedback(a, i, r) {
       anim.onfinish = anim.oncancel = () => el.remove();
     }
   }
-  if (
-    o &&
-    (o.classList.remove("flash", "rebuild"),
-    o.offsetWidth,
-    o.classList.add(a === "evolve" ? "rebuild" : "flash"),
-    r)
-  ) {
+  if (!o) return;
+  const effect = a === "evolve" ? "rebuild" : "flash";
+  o.classList.remove("flash", "rebuild");
+  if (!ei.reduced) {
+    void o.offsetWidth;
+    o.classList.add(effect);
+    // Release the one-shot animation so the companion can breathe again.
+    clearTimeout(o.feedbackTimer);
+    o.feedbackTimer = setTimeout(() => o.classList.remove(effect), 1150);
+  }
+  if (r) {
     const f = document.createElement("span");
     ((f.className = "gainText"),
       (f.textContent = r),
