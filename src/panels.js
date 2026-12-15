@@ -20,7 +20,7 @@ function Panels({ panel: a, close: i, open: r }) {
   return (
     k.useEffect(() => {
       const v = o.current;
-      return (v.showModal(), () => v.close());
+      return (v.showModal(), () => {v.close();if(a==="desktop"&&editing)editDesktop(false)});
     }, []),
     c.jsx("dialog", {
       className: "modal-" + a,
@@ -207,7 +207,7 @@ function Panels({ panel: a, close: i, open: r }) {
                     v,
                   ),
                 ),
-                c.jsxs("div", {
+                isHost?c.jsx("button",{className:"row",onClick:()=>r("desktop"),children:"獨立桌面元件與系統匣設定"}):                c.jsxs("div", {
                   className: "row",
                   children: [
                     c.jsx("b", {

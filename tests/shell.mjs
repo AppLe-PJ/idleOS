@@ -20,6 +20,7 @@ export async function shell(run,initial){
  await new Promise(r=>setTimeout(r,3))
  data.save=args.state;data.writing--;return null
  }
+ if(cmd==="measure_tile")return data.bounds??null
  if(cmd==="metrics")return {cpu:14,ram:37}
  if(cmd==="sync_windows"){
  data.screen=args

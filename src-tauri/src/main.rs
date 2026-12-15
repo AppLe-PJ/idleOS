@@ -1,12 +1,14 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod analysis;
+#[cfg(windows)]
+mod controls;
 mod monitor;
 #[cfg(windows)]
 mod shell;
 mod storage;
 #[cfg(windows)]
 mod desktop {
-    use super::{analysis, monitor, shell, storage};
+    use super::{analysis, controls, monitor, shell, storage};
     use std::{
         ffi::OsString, os::windows::ffi::OsStringExt, path::PathBuf, process::Command, sync::Mutex,
     };
@@ -62,6 +64,10 @@ mod desktop {
         }
         path.truncate(n + 1);
         Ok(path)
+    }
+    pub fn system_path() -> Result<PathBuf, String> {
+        let dir = system_dir()?;
+        Ok(PathBuf::from(OsString::from_wide(&dir[..dir.len() - 1])))
     }
     #[tauri::command]
     fn start_tool(window: tauri::WebviewWindow, app: &str) -> Result<(), String> {
@@ -127,10 +133,15 @@ mod desktop {
                 std::fs::create_dir_all(&dir)?;
                 app.manage(Mutex::new(storage::open(&dir.join("idle.sqlite3"))?));
                 app.manage(Mutex::new(monitor::read().0));
+                app.manage(controls::Shortcut::default());
                 shell::install(app)?;
                 Ok(())
             })
             .invoke_handler(tauri::generate_handler![
+                shell::gesture,
+                shell::measure_tile,
+                controls::bind_edit,
+                controls::startup,
                 shell::sync_windows,
                 shell::widget_input,
                 shell::finish,

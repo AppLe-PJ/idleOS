@@ -1,8 +1,13 @@
 // Native broker. Only the persistent main webview owns a runtime and may publish state.
 use serde::Deserialize;
 use serde_json::{json, Value};
+use std::collections::HashMap;
 use std::{sync::Mutex, time::Duration};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::{
+    menu::{Menu, MenuItem},
+    PhysicalPosition, PhysicalSize,
+};
 use tauri::{
     AppHandle, Manager, WebviewUrl, WebviewWindow as Window, WebviewWindowBuilder, WindowEvent,
 };
@@ -31,28 +36,45 @@ pub fn dashboard(app: &AppHandle) {
     }
     host(app, json!({"kind":"dashboard"}));
 }
+#[derive(Clone, PartialEq, Deserialize)]
+struct Layout {
+    x: i32,
+    y: i32,
+    w: u32,
+    h: u32,
+    min_w: u32,
+    min_h: u32,
+    pin: bool,
+    pass: bool,
+    locked: bool,
+}
 #[derive(Deserialize)]
 pub struct Surface {
     id: String,
     width: f64,
     height: f64,
     frame: Value,
+    layout: Layout,
 }
 #[derive(Default)]
-pub struct Broker(pub Mutex<bool>);
+pub struct Broker(Mutex<bool>, Mutex<HashMap<String, Layout>>);
 fn sync(main: Window, items: Vec<Surface>, visible: bool) -> tauri::Result<()> {
     let app = main.app_handle();
+    let broker = app.state::<Broker>();
     for (label, w) in app.webview_windows() {
         if let Some(id) = label.strip_prefix("tile-") {
             if !items.iter().any(|s| s.id == id) {
+                broker.1.lock().unwrap().remove(&label);
                 w.hide()?;
                 w.destroy()?;
             }
         }
     }
-    for (index, item) in items.into_iter().enumerate() {
+    for item in items {
         let label = format!("tile-{}", item.id);
-        let w = if let Some(w) = app.get_webview_window(&label) {
+        let existing = app.get_webview_window(&label);
+        let creating = existing.is_none();
+        let w = if let Some(w) = existing {
             w
         } else {
             let w = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("index.html".into()))
@@ -63,16 +85,25 @@ fn sync(main: Window, items: Vec<Surface>, visible: bool) -> tauri::Result<()> {
                 .skip_taskbar(true)
                 .focused(false)
                 .visible(false)
-                .resizable(false)
-                .position(
-                    30. + (index % 5) as f64 * 160.,
-                    42. + (index / 5) as f64 * 138.,
-                )
+                .resizable(!item.layout.locked)
                 .inner_size(item.width, item.height)
                 .build()?;
-            w.show()?;
             w
         };
+        let l = &item.layout;
+        let previous = broker.1.lock().unwrap().get(&label).cloned();
+        if creating || previous.as_ref() != Some(l) {
+            w.set_ignore_cursor_events(l.pass)?;
+            w.set_always_on_top(l.pin)?;
+            w.set_resizable(!l.locked)?;
+            w.set_min_size(Some(PhysicalSize::new(l.min_w, l.min_h)))?;
+            w.set_position(PhysicalPosition::new(l.x, l.y))?;
+            w.set_size(PhysicalSize::new(l.w, l.h))?;
+            broker.1.lock().unwrap().insert(label, item.layout);
+        }
+        if creating {
+            w.show()?;
+        }
         send(&w, item.frame)?;
     }
     let state = app.state::<Broker>();
@@ -129,7 +160,44 @@ pub fn finish(window: Window) -> Result<(), String> {
     window.app_handle().exit(0);
     Ok(())
 }
+#[tauri::command]
+pub async fn gesture(window: tauri::Window, resize: bool) -> Result<(), String> {
+    let app = window.app_handle();
+    let unlocked = app
+        .state::<Broker>()
+        .1
+        .lock()
+        .map_err(|_| "busy")?
+        .get(window.label())
+        .is_some_and(|l| !l.locked && !l.pass);
+    if !unlocked {
+        return Err("Locked".into());
+    }
+    let w = window;
+    if resize {
+        w.start_resize_dragging(tauri_runtime::ResizeDirection::SouthEast)
+    } else {
+        w.start_dragging()
+    }
+    .map_err(|e| e.to_string())
+}
+#[tauri::command]
+pub async fn measure_tile(window: Window, id: String) -> Result<Value, String> {
+    owner(&window)?;
+    let w = window
+        .app_handle()
+        .get_webview_window(&format!("tile-{id}"))
+        .ok_or("No tile")?;
+    let p = w.outer_position().map_err(|e| e.to_string())?;
+    let s = w.inner_size().map_err(|e| e.to_string())?;
+    Ok(json!({"x":p.x,"y":p.y,"w":s.width,"h":s.height}))
+}
 pub fn close(window: &tauri::Window, event: &WindowEvent) {
+    if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
+        if let Some(id) = window.label().strip_prefix("tile-") {
+            host(window.app_handle(), json!({"kind":"bounds","id":id}));
+        }
+    }
     if let WindowEvent::CloseRequested { api, .. } = event {
         api.prevent_close();
         host(
@@ -139,10 +207,42 @@ pub fn close(window: &tauri::Window, event: &WindowEvent) {
     }
 }
 pub fn install(app: &tauri::App) -> tauri::Result<()> {
-    app.manage(Broker(Mutex::new(true)));
+    app.manage(Broker(Mutex::new(true), Mutex::default()));
+    let menu = Menu::new(app)?;
+    for (id, name) in [
+        ("main", "開啟主介面"),
+        ("show", "顯示已配置的元件"),
+        ("hide", "隱藏所有元件"),
+        ("edit", "桌面編輯"),
+        ("recover", "恢復滑鼠操作"),
+        ("space", "切換工作空間"),
+        ("performance", "效能模式"),
+        ("pause", "暫停／恢復動畫"),
+        ("settings", "偏好設定"),
+        ("quit", "完全結束"),
+    ] {
+        menu.append(&MenuItem::with_id(app, id, name, true, None::<&str>)?)?;
+    }
     TrayIconBuilder::with_id("idle")
         .icon(app.default_window_icon().expect("app icon").clone())
         .tooltip("IDLE.OS")
+        .menu(&menu)
+        .show_menu_on_left_click(false)
+        .on_menu_event(|app, event| {
+            let action = event.id().as_ref();
+            if action == "main" {
+                dashboard(app);
+                return;
+            }
+            if action == "recover" || action == "edit" {
+                for (label, w) in app.webview_windows() {
+                    if label.starts_with("tile-") {
+                        let _ = w.set_ignore_cursor_events(false);
+                    }
+                }
+            }
+            host(app, json!({"kind":"tray","action":action}));
+        })
         .on_tray_icon_event(|tray, event| {
             if matches!(
                 event,

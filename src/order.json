@@ -34,5 +34,6 @@
   "full/surfaces.jsx",
   "full/wardrobe.jsx",
   "desktop/runtime.tsx",
+  "desktop/editor.tsx",
   "app.js"
 ]

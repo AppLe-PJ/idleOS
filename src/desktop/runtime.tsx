@@ -19,7 +19,7 @@ function changeDesktop(patch){
 }
 function changeSpace(patch){changeDesktop({space:{...space(),...patch}})}
 function changeMode(mode:RunMode){
- if(mode in modes)changeDesktop({mode})
+ if(mode in modes){if(mode!=="hybrid")editing=false;changeDesktop({mode})}
 }
 function toggleTile(id){
  const old=space().enabled
@@ -27,7 +27,7 @@ function toggleTile(id){
 }
 function tileSpec(id){
  const [w,h]=livingSizes[id]
- return {width:w*78-6,height:h*78-6,...space().tiles[id]}
+ return {opacity:100,width:w*78-6,height:h*78-6,...space().tiles[id]}
 }
 const allowedActions={
  core:["tap","upgrade"],processor:["pause","upgrade"],storage:["upgrade"],companion:["pet"],
@@ -41,6 +41,7 @@ function acceptInput(id,body){
  if(!tileList().includes(id)||!body)return
  if(body.kind==="ready"){scheduleSync();return}
  if(body.epoch!==generation)return
+ if(body.kind==="hide"&&editing){toggleTile(id);return}
  if(body.kind==="open" && ["journal","control","tree","reconstruction","timer",...Object.keys(ds)].includes(body.panel)){
    present(body.panel);return
  }
@@ -79,7 +80,10 @@ async function publish(){
  if(scope!==lastScope){generation++;lastScope=scope}
  const items=ids.map(id=>{
  const spec=tileSpec(id)
- return {id,...spec,frame:{id,epoch:generation,n:look(game,id),game,sound:_e.save.sound,power:_e.save.power,
+ const layout=layoutOf(id,spec)
+ const max=ownedTier(game,id)
+ const n=spec.skin===0?max:spec.skin>0&&spec.skin<=max?spec.skin:look(game,id)
+ return {id,width:spec.width,height:spec.height,layout,frame:{id,epoch:generation,n,editing,spec,game,sound:_e.save.sound,power:_e.save.power,
  tools:{tasks:id==="task"?tools.tasks:[],note:id==="note"?tools.note:""},sample:id==="monitor"?_e.metrics:sd}}
  })
  if(!ids.length&&visible===lastVisible&&!previousCount)continue
@@ -109,6 +113,7 @@ function pulse(){
 }
 async function quitDesktop(){
  if(_e.quitting)return
+ await finishMoves()
  refreshGame()
  Ca({quitting:true})
  await jd().catch(()=>{})
@@ -118,15 +123,23 @@ async function quitDesktop(){
 function receiveHost(event){
  if(_e.quitting)return
  switch(event.kind){
+ case "bounds":moved(event.id);break
+ case "tray":tray(event.action);break
  case "pulse": pulse();break
  case "input":acceptInput(event.id,event.body);break
  case "dashboard":present();break
  case "close":
+ if(event.label==="main"&&_e.save.os.quit){quitDesktop();return}
  if(event.label==="main")changeMode(hasMain()&&hasTiles()?"desktop":"silent")
  else if(tileList().includes(event.label.slice(5)))toggleTile(event.label.slice(5))
  }
 }
-function startHost(){
+async function startHost(){
+ _e.save.os={key:"E",quit:false,..._e.save.os}
+ deskScreens=await rx().catch(()=>[])
+ bindEdit(_e.save.os.key,true)
+ W("startup",{enabled:null}).then(startup=>Ca({startup})).catch(()=>{})
+
  for(const slot of [_e.save.main,_e.save.lab])slot.desktop??=createDesktop(slot)
  Ca({metrics:sd})
  lastSave=Date.now()
@@ -149,23 +162,15 @@ function startTile(root){
 function Tile({frame}){
  const {game,id,sound,power,sample,n}=frame
  return <div className={"app native tile "+power+(sound.reduced?" reduced":"")} data-appearance="living"
- data-motion={sound.lightMotion?"light":"full"} style={{"--tone":sound.hue,"--zoom":1}}>
+ data-motion={sound.lightMotion?"light":"full"} onPointerDownCapture={e=>{if(!frame.editing&&!frame.spec.locked&&e.altKey){e.stopPropagation();gestureStart(e,e.shiftKey)}}}
+ style={{"--tone":sound.hue,"--zoom":1,opacity:frame.editing?1:frame.spec.opacity/100}}>
  <article className={"ex ex-"+id} data-testid={id} data-mk={n} data-chassis={n} style={{"--stage":n}}>
- <div className="piece"><Face id={id} g={game} n={n} sample={sample} open={panel=>requestTile({kind:"open",panel})}/></div>
+ <div className="piece" ref={el=>{if(el)el.inert=frame.editing}}><Face id={id} g={game} n={n} sample={sample} open={panel=>requestTile({kind:"open",panel})}/></div>
+ {frame.editing&&<Grip id={id}/>}
  </article>
  </div>
 }
 function NativeHost(){
  useApp()
  return hasMain()?<App/>:null
-}
-function DesktopPanel({g}){
- useApp()
- return <>
- <p>運作模式 · 按一下系統匣圖示可返回</p>
- <div className="seg">{Object.entries(modes).map(([key,name])=><button key={key} aria-pressed={desktopState().mode===key} onClick={()=>changeMode(key)}>{name}</button>)}</div>
- <p>獨立視窗 · 選擇桌面或並行模式顯示</p>
- {allIds.filter(id=>unlocked(id,g)).map(id=><div className="row" key={id}><Wd id={id}/><b className="spacer">{ni[id]}</b><Op name={ni[id]} on={space().enabled.includes(id)} click={()=>toggleTile(id)}/></div>)}
- <button className="wide soft" onClick={quitDesktop}>儲存並完全結束</button>
- </>
 }

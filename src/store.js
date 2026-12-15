@@ -92,7 +92,7 @@ async function initApp(a) {
     await displayWindow(a.mode, a.pin && a.power !== "gaming").catch(() =>
       toast("無法還原視窗位置"),
     ));
- if(isHost)startHost();
+ if(isHost)await startHost();
 }
 function settings(a) {
  if(isHost&&a.mode)a={...a,mode:"full"};
