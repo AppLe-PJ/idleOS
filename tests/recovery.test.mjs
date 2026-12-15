@@ -61,7 +61,7 @@ test("V0.2 standalone -> restored build with no network and the same storage", a
     await page.getByText("進入測試存檔").click();
     await page.keyboard.press("Escape");
     await page.getByTestId("synth").waitFor();
-    assert.equal(await page.locator(".card").count(), 18);
+    assert.equal(await page.locator(".ex").count(), 18);
     await page.getByTitle("科技樹", { exact: true }).click();
     assert.equal(await page.locator(".map button.learned").count(), 20);
     await page.keyboard.press("Escape");

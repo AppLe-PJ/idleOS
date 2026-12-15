@@ -119,6 +119,7 @@ function Sprout({ mood: a, level: i = 1 }) {
   return c.jsx(ClassicSprout, { level: i, mood: a });
 }
 function ClassicSprout({ mood: a, level: i = 1 }) {
+  const unique = k.useId();
   return c.jsxs("svg", {
     className: "sprout " + a,
     viewBox: "0 0 210 142",
@@ -127,7 +128,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
       c.jsxs("defs", {
         children: [
           c.jsxs("radialGradient", {
-            id: "body",
+            id: unique + "body",
             cx: ".43",
             cy: ".23",
             r: ".8",
@@ -139,7 +140,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
             ],
           }),
           c.jsxs("linearGradient", {
-            id: "leaf",
+            id: unique + "leaf",
             x2: ".8",
             y2: "1",
             children: [
@@ -149,7 +150,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
             ],
           }),
           c.jsxs("radialGradient", {
-            id: "shade",
+            id: unique + "shade",
             children: [
               c.jsx("stop", { stopColor: "#7b9baf", stopOpacity: ".4" }),
               c.jsx("stop", {
@@ -160,7 +161,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
             ],
           }),
           c.jsxs("radialGradient", {
-            id: "blush",
+            id: unique + "blush",
             children: [
               c.jsx("stop", { stopColor: "#ffaca7" }),
               c.jsx("stop", {
@@ -177,7 +178,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
         cy: "131",
         rx: "57",
         ry: "10",
-        fill: "url(#shade)",
+        fill: "url(#" + unique + "shade)",
       }),
       c.jsxs("g", {
         className: "bob",
@@ -188,7 +189,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
               children: [
                 c.jsx("path", {
                   d: "M64 98Q26 92 34 57Q70 58 77 85M146 98Q184 92 176 57Q140 58 133 85",
-                  fill: "url(#leaf)",
+                  fill: "url(#" + unique + "leaf)",
                   stroke: "white",
                   className: "twinkle",
                 }),
@@ -211,10 +212,10 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
           }),
           c.jsx("path", {
             d: "M106 30Q86 35 80 14Q102 10 106 30M107 26Q107 6 135 5Q134 28 107 26",
-            fill: "url(#leaf)",
+            fill: "url(#" + unique + "leaf)",
           }),
           c.jsxs("g", {
-            fill: "url(#body)",
+            fill: "url(#" + unique + "body)",
             stroke: "#cedce5",
             strokeWidth: ".6",
             children: [
@@ -243,7 +244,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
               children: [
                 c.jsx("path", {
                   d: "M68 103Q105 119 142 103L139 115Q105 126 71 115Z",
-                  fill: "url(#leaf)",
+                  fill: "url(#" + unique + "leaf)",
                 }),
                 c.jsx("path", {
                   d: "M94 112l11-8 11 8-11 11Z",
@@ -252,7 +253,7 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
                 }),
                 c.jsx("path", {
                   d: "M102 31Q72 43 65 25Q83 19 102 31",
-                  fill: "url(#leaf)",
+                  fill: "url(#" + unique + "leaf)",
                 }),
               ],
             }),
@@ -261,14 +262,14 @@ function ClassicSprout({ mood: a, level: i = 1 }) {
             cy: "88",
             rx: "11",
             ry: "6",
-            fill: "url(#blush)",
+            fill: "url(#" + unique + "blush)",
           }),
           c.jsx("ellipse", {
             cx: "130",
             cy: "88",
             rx: "11",
             ry: "6",
-            fill: "url(#blush)",
+            fill: "url(#" + unique + "blush)",
           }),
           c.jsxs("g", {
             stroke: "#242d3c",

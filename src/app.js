@@ -15,7 +15,8 @@ function App() {
       "--zoom": a.sound.scale / 100,
       "--tone": a.sound.hue,
     },
-    "data-appearance": a.sound.appearance,
+    "data-appearance": a.sound.living ? "living" : a.sound.appearance,
+    "data-motion": a.sound.lightMotion ? "light" : "full",
     "data-density": a.sound.density,
     className:
       a.mode + (a.sound.reduced ? " reduced " : " ") + a.power + " app" + (we ? " native" : ""),
@@ -250,21 +251,27 @@ function App() {
   });
 }
 const Rp = J2.createRoot(document.getElementById("root"));
-loadSave()
-  .then(initApp)
-  .then(() => Rp.render(c.jsx(App, {})))
-  .catch(() => {
-    (we?.show(),
-      Rp.render(
-        c.jsxs("main", {
-          children: [
-            "無法開啟存檔，已保留原檔。請檢查儲存權限與版本。",
-            c.jsx("button", {
-              onClick: () => location.reload(),
-              children: "重試",
-            }),
-            c.jsx("button", { onClick: () => we?.destroy(), children: "關閉" }),
-          ],
-        }),
-      ));
-  });
+const artOnly = false;
+if (artOnly) launchArt(Rp);
+else
+  loadSave()
+    .then(initApp)
+    .then(() => Rp.render(c.jsx(App, {})))
+    .catch(() => {
+      (we?.show(),
+        Rp.render(
+          c.jsxs("main", {
+            children: [
+              "無法開啟存檔，已保留原檔。請檢查儲存權限與版本。",
+              c.jsx("button", {
+                onClick: () => location.reload(),
+                children: "重試",
+              }),
+              c.jsx("button", {
+                onClick: () => we?.destroy(),
+                children: "關閉",
+              }),
+            ],
+          }),
+        ));
+    });

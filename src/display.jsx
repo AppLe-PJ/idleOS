@@ -24,6 +24,18 @@ function DisplaySettings({ prefs }) {
     <>
       <p>設備外觀</p>
       <AppearanceSwitch />
+      <p>動態效果</p>
+      <div className="seg">
+        {["完整", "輕量", "關閉"].map((label, i) => (
+          <button
+            key={label}
+            aria-pressed={(prefs.reduced ? 2 : prefs.lightMotion ? 1 : 0) === i}
+            onClick={() => preference({ reduced: i === 2, lightMotion: i === 1 })}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       {group("scale", "介面縮放", [75, 85, 100, 115, 125])}
       {group("density", "介面密度", [0, 1, 2], ["緊湊", "標準", "舒適"])}
       {group("hue", "玻璃主題", [211, 159, 267, 28], ["瓷白", "薄荷", "暮紫", "杏桃"])}

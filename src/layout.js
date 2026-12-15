@@ -1,18 +1,20 @@
-function place(a, i = [], r) {
-  const o = {
-      core: [4, 3, 3, 3],
-      processor: [4, 3, 3, 3],
-      companion: [4, 3, 2, 2],
-      clock: [4, 1],
-      signal: [2, 1],
-      mirror: [2, 1],
-      note: [1, 1],
-      launcher: [1, 1],
-      sorter: [1, 1],
-      recycler: [1, 1],
-      pulse: [2, 2],
-      monitor: [4, 2],
-    },
+function place(a, i = [], r, live = false) {
+  const o = live
+      ? livingSizes
+      : {
+          core: [4, 3, 3, 3],
+          processor: [4, 3, 3, 3],
+          companion: [4, 3, 2, 2],
+          clock: [4, 1],
+          signal: [2, 1],
+          mirror: [2, 1],
+          note: [1, 1],
+          launcher: [1, 1],
+          sorter: [1, 1],
+          recycler: [1, 1],
+          pulse: [2, 2],
+          monitor: [4, 2],
+        },
     f = [],
     h = (p) =>
       p.x >= 0 &&

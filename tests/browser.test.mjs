@@ -2,9 +2,13 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import test from "node:test";
 const open = async (fn) => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
+  const browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH,
+  });
   try {
-    const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+    const page = await browser.newPage({
+      viewport: { width: 1920, height: 1080 },
+    });
     const errors = [];
     page.on("pageerror", (e) => {
       errors.push(e.message);
@@ -70,12 +74,13 @@ test("time simulation, evolution, catalog and confirmed reset", () =>
       assert.equal((await read()).lab.game.tech.length, n);
     }
     await page.keyboard.press("Escape");
-    await page.getByTestId("core").locator("[data-chassis='6']").waitFor();
-    await page.locator(".buddy.starry").waitFor();
+    await page.locator(".ex-core[data-chassis='6']").waitFor();
+    await page.locator(".habitat.starDust").waitFor();
     await page.getByTitle("圖鑑", { exact: true }).click();
-    await page.locator(".catalog").first().getByTitle("Quantum").click();
+    await page.getByTitle("Quantum").click();
+    await page.getByText("套用外觀", { exact: true }).click();
     await page.keyboard.press("Escape");
-    await page.getByTestId("core").locator("[data-chassis='4']").waitFor();
+    await page.locator(".ex-core[data-chassis='4']").waitFor();
     assert.equal((await read()).lab.game.core, 100);
     await page.getByTitle("生產調度").click();
     await page.getByText("預覽重構").click();
@@ -135,7 +140,7 @@ test("all 19 widgets fit, mirror spends crystals, and mute suppresses sounds", (
     await lab(page);
     await page.getByText("展示全部 19 個元件").click();
     await page.getByTestId("mirror").waitFor();
-    assert.equal(await page.locator(".card").count(), 19);
+    assert.equal(await page.locator(".ex").count(), 19);
     assert(await page.evaluate(() => window.voices > 0));
     await page.getByTitle("靜音", { exact: true }).click();
     const voices = await page.evaluate(() => window.voices);
@@ -146,7 +151,7 @@ test("all 19 widgets fit, mirror spends crystals, and mute suppresses sounds", (
       await page.setViewportSize({ width, height: 1080 });
       await page.waitForTimeout(600);
       const clipped = await page
-        .locator(".card")
+        .locator(".ex")
         .evaluateAll((elements) =>
           elements
             .filter((c) => c.scrollWidth > c.clientWidth + 3 || c.scrollHeight > c.clientHeight + 3)
@@ -159,6 +164,9 @@ test("geometry and classic swap in place, persist and preserve actions", () =>
   open(async (page, read) => {
     const core = page.getByTestId("core"),
       chip = page.getByTestId("processor");
+    await page.getByTitle("偏好設定").click();
+    await page.getByRole("button", { name: "幾何", exact: true }).click();
+    await page.keyboard.press("Escape");
     await core.locator('[data-glyph="core"].machine').waitFor();
     await page.getByTitle("點擊充能").click();
     await page.getByTitle("暫停運算").click();

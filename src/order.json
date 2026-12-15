@@ -30,5 +30,8 @@
   "tree.jsx",
   "control.jsx",
   "panels.js",
+  "full/widgets.jsx",
+  "full/surfaces.jsx",
+  "full/wardrobe.jsx",
   "app.js"
 ]

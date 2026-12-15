@@ -8,113 +8,119 @@ const policies = [
   ["autoPulse", 82, "脈衝就緒即啟動"],
   ["helper", 91, "小芽代管，依容量與供電優先升級"],
 ];
-function Control({ g }) {
+function Control({ g, rebuildOnly = false }) {
   const [confirm, ask] = k.useState(false),
     m = modifiers(g.tech);
   return (
     <>
-      <p>
-        每 {balance.autoSeconds / 60} 分鐘檢查一次 · 待研究 {g.queue.length} 項
-      </p>
-      {policies.map(([key, id, label]) => (
-        <button
-          key={key}
-          className="row"
-          role="switch"
-          aria-checked={g.policy[key]}
-          disabled={!g.tech.includes(id)}
-          onClick={() => patchGame({ policy: { ...g.policy, [key]: !g.policy[key] } })}
-        >
-          <div className="spacer">
-            {techs[id].name}
-            <small>{label}</small>
-          </div>
-          {g.tech.includes(id) ? (
-            <span className="switch" aria-checked={g.policy[key]}>
-              <span />
-            </span>
-          ) : (
-            "待研究"
-          )}
-        </button>
-      ))}
-      <label className="row">
-        優先升級
-        <select value={g.priority} onChange={(e) => patchGame({ priority: e.target.value })}>
-          <option value="equal">最低花費</option>
-          {Object.entries(units).map(([key, v]) => (
-            <option key={key} value={key}>
-              {v}
-            </option>
+      {!rebuildOnly && (
+        <>
+          <p>
+            每 {balance.autoSeconds / 60} 分鐘檢查一次 · 待研究 {g.queue.length} 項
+          </p>
+          {policies.map(([key, id, label]) => (
+            <button
+              key={key}
+              className="row"
+              role="switch"
+              aria-checked={g.policy[key]}
+              disabled={!g.tech.includes(id)}
+              onClick={() => patchGame({ policy: { ...g.policy, [key]: !g.policy[key] } })}
+            >
+              <div className="spacer">
+                {techs[id].name}
+                <small>{label}</small>
+              </div>
+              {g.tech.includes(id) ? (
+                <span className="switch" aria-checked={g.policy[key]}>
+                  <span />
+                </span>
+              ) : (
+                "待研究"
+              )}
+            </button>
           ))}
-        </select>
-      </label>
-      <label className="row">
-        保留能源
-        <input
-          type="range"
-          min={0}
-          max={90}
-          step={5}
-          value={g.reservePct}
-          onChange={(e) => patchGame({ reservePct: +e.target.value })}
-        />
-        {g.reservePct}%
-      </label>
-      <small>自動升級保留庫存，平衡器保留每秒發電。小芽代管時優先處理瓶頸。</small>
-      <div className="row">
-        工作時段
-        {["scheduleStart", "scheduleEnd"].map((key, i) => (
-          <label key={key}>
-            {i ? "至 " : "從 "}
-            <select value={g[key]} onChange={(e) => patchGame({ [key]: +e.target.value })}>
-              {Array.from({ length: 25 }, (_, h) => h)
-                .filter((h) => (i ? h > g.scheduleStart : h < g.scheduleEnd))
-                .map((h) => (
-                  <option key={h} value={h}>
-                    {h} 時
-                  </option>
-                ))}
+          <label className="row">
+            優先升級
+            <select value={g.priority} onChange={(e) => patchGame({ priority: e.target.value })}>
+              <option value="equal">最低花費</option>
+              {Object.entries(units).map(([key, v]) => (
+                <option key={key} value={key}>
+                  {v}
+                </option>
+              ))}
             </select>
           </label>
-        ))}
-      </div>
-      <p>
-        最近離線 {Math.round(g.lastAway / 60)} 分 · 折算生產 {Math.round(g.lastEffective / 60)} 分
-      </p>
-      <small>第一小時全速，之後逐漸遞減。研究及專注依實際時間完成。</small>
-      <div className="row">
-        <div className="spacer">
-          溢出轉換
+          <label className="row">
+            保留能源
+            <input
+              type="range"
+              min={0}
+              max={90}
+              step={5}
+              value={g.reservePct}
+              onChange={(e) => patchGame({ reservePct: +e.target.value })}
+            />
+            {g.reservePct}%
+          </label>
+          <small>自動升級保留庫存，平衡器保留每秒發電。小芽代管時優先處理瓶頸。</small>
+          <div className="row">
+            工作時段
+            {["scheduleStart", "scheduleEnd"].map((key, i) => (
+              <label key={key}>
+                {i ? "至 " : "從 "}
+                <select value={g[key]} onChange={(e) => patchGame({ [key]: +e.target.value })}>
+                  {Array.from({ length: 25 }, (_, h) => h)
+                    .filter((h) => (i ? h > g.scheduleStart : h < g.scheduleEnd))
+                    .map((h) => (
+                      <option key={h} value={h}>
+                        {h} 時
+                      </option>
+                    ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          <p>
+            最近離線 {Math.round(g.lastAway / 60)} 分 · 折算生產 {Math.round(g.lastEffective / 60)}{" "}
+            分
+          </p>
+          <small>第一小時全速，之後逐漸遞減。研究及專注依實際時間完成。</small>
+          <div className="row">
+            <div className="spacer">
+              溢出轉換
+              <small>
+                {g.tech.length === techs.length
+                  ? "本輪回收 " +
+                    g.recovered +
+                    " 結晶 · 下一顆 " +
+                    Math.floor((100 * g.surplus) / balance.overflowSeconds) +
+                    "%"
+                  : "完成全部研究後開放"}
+              </small>
+            </div>
+            <Op
+              name="溢出轉換"
+              on={g.overflow}
+              disabled={g.tech.length !== techs.length}
+              click={() => patchGame({ overflow: !g.overflow })}
+            />
+          </div>
           <small>
-            {g.tech.length === techs.length
-              ? "本輪回收 " +
-                g.recovered +
-                " 結晶 · 下一顆 " +
-                Math.floor((100 * g.surplus) / balance.overflowSeconds) +
-                "%"
-              : "完成全部研究後開放"}
+            資料滿倉後，運轉中的處理器按正常耗能從即時發電回收溢出資料。需接通合成器兩條輸入，每秒最多回收
+            1 份，每 {balance.overflowSeconds.toLocaleString()} 份換 1
+            結晶。離線依有效生產時間計算。
           </small>
-        </div>
-        <Op
-          name="溢出轉換"
-          on={g.overflow}
-          disabled={g.tech.length !== techs.length}
-          click={() => patchGame({ overflow: !g.overflow })}
-        />
-      </div>
-      <small>
-        資料滿倉後，運轉中的處理器按正常耗能從即時發電回收溢出資料。需接通合成器兩條輸入，每秒最多回收
-        1 份，每 {balance.overflowSeconds.toLocaleString()} 份換 1 結晶。離線依有效生產時間計算。
-      </small>
-      {!!m.convert && (
-        <button
-          className="wide soft"
-          disabled={g.crystals < 3 || g.data >= stats(g).dataCap}
-          onClick={() => dispatch({ type: "mirror" })}
-        >
-          折射鏡 · 3 結晶換取至多 5,000 資料
-        </button>
+          {!!m.convert && (
+            <button
+              className="wide soft"
+              disabled={g.crystals < 3 || g.data >= stats(g).dataCap}
+              onClick={() => dispatch({ type: "mirror" })}
+            >
+              折射鏡 · 3 結晶換取至多 5,000 資料
+            </button>
+          )}
+        </>
       )}
       <h3 className="line">
         <GeometricOnly kind="rebuild" extra={confirm ? "geoScatter" : ""} />

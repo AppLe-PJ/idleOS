@@ -1,5 +1,7 @@
 const Tp = {
   ...ds,
+  skins: "外觀收藏",
+  reconstruction: "系統重構",
   control: "生產調度",
   tree: "科技樹",
   journal: "圖鑑與成就",
@@ -33,7 +35,11 @@ function Panels({ panel: a, close: i, open: r }) {
           c.jsxs("header", {
             children: [
               c.jsx("h2", { children: Tp[a] }),
-              c.jsx("button", { title: "關閉面板", onClick: i, children: c.jsx(Jd, { size: 20 }) }),
+              c.jsx("button", {
+                title: "關閉面板",
+                onClick: i,
+                children: c.jsx(Jd, { size: 20 }),
+              }),
             ],
           }),
           a in ds && c.jsx(Utilities, { panel: a, open: r, close: i }),
@@ -47,7 +53,7 @@ function Panels({ panel: a, close: i, open: r }) {
                     "上的元件。隱藏後仍會持續生產。",
                   ],
                 }),
-                widgetIds
+                (f.sound.living ? allIds : widgetIds)
                   .filter((id) => id !== "mirror" || unlocked(id, m))
                   .map((v) =>
                     c.jsxs(
@@ -62,9 +68,14 @@ function Panels({ panel: a, close: i, open: r }) {
                             ? c.jsx("button", {
                                 className: "soft",
                                 onClick: () => toggle(v),
-                                children: g.visible.includes(v)
-                                  ? c.jsxs(c.Fragment, { children: [c.jsx(ag, {}), "移除"] })
-                                  : c.jsxs(c.Fragment, { children: [c.jsx(fs, {}), "加入"] }),
+                                children:
+                                  g.visible.includes(v) || g.extras?.includes(v)
+                                    ? c.jsxs(c.Fragment, {
+                                        children: [c.jsx(ag, {}), "移除"],
+                                      })
+                                    : c.jsxs(c.Fragment, {
+                                        children: [c.jsx(fs, {}), "加入"],
+                                      }),
                               })
                             : c.jsxs("small", {
                                 children: [c.jsx(ng, { size: 13 }), " ", techs[Xd[v]].name],
@@ -77,12 +88,14 @@ function Panels({ panel: a, close: i, open: r }) {
                 c.jsx("button", {
                   className: "soft wide",
                   onClick: () => {
-                    (boardChange(defaults()[f.mode]), i());
+                    (boardChange({ ...defaults()[f.mode], extras: [] }), i());
                   },
                   children: "還原預設佈局",
                 }),
               ],
             }),
+          a === "skins" && c.jsx(Wardrobe, { g: m, open: r, close: i }),
+          a === "reconstruction" && c.jsx(Control, { g: m, rebuildOnly: true }),
           a === "control" && c.jsx(Control, { g: m }),
           a === "tree" && c.jsx(Tree, { g: m }),
           a === "journal" && c.jsx(Journal, { g: m }),
@@ -145,8 +158,8 @@ function Panels({ panel: a, close: i, open: r }) {
                     v,
                   ),
                 ),
-                ["mute", "quiet", "reduced", "events"].map((v, x) => {
-                  const b = ["靜音", "勿擾（靜音與隱藏一般提示）", "減少動態效果", "隨機訊號"][x];
+                ["mute", "quiet", "events"].map((v, x) => {
+                  const b = ["靜音", "勿擾（靜音與隱藏一般提示）", "隨機訊號"][x];
                   return c.jsxs(
                     "div",
                     {
@@ -174,7 +187,9 @@ function Panels({ panel: a, close: i, open: r }) {
                         c.jsxs("div", {
                           className: "spacer",
                           children: [
-                            c.jsx("b", { children: ["標準", "低耗能", "遊戲模式"][x] }),
+                            c.jsx("b", {
+                              children: ["標準", "低耗能", "遊戲模式"][x],
+                            }),
                             c.jsx("small", {
                               children: [
                                 "每秒更新，開啟動態效果",
@@ -193,7 +208,10 @@ function Panels({ panel: a, close: i, open: r }) {
                 c.jsxs("div", {
                   className: "row",
                   children: [
-                    c.jsx("b", { className: "spacer", children: "桌面模式置頂" }),
+                    c.jsx("b", {
+                      className: "spacer",
+                      children: "桌面模式置頂",
+                    }),
                     c.jsx(Op, {
                       name: "桌面模式置頂",
                       on: f.pin,
@@ -234,7 +252,7 @@ function Panels({ panel: a, close: i, open: r }) {
                 }),
                 c.jsxs("p", {
                   children: [
-                    "IDLE.OS v0.3.1 · ",
+                    "IDLE.OS v0.3.2 · ",
                     native ? "Windows" : "網頁版不支援系統取樣與視窗置頂",
                   ],
                 }),
@@ -293,7 +311,10 @@ function Panels({ panel: a, close: i, open: r }) {
                           {
                             className: "row",
                             children: [
-                              c.jsx("b", { className: "spacer", children: ni[v] }),
+                              c.jsx("b", {
+                                className: "spacer",
+                                children: ni[v],
+                              }),
                               marks.map((x, b) =>
                                 c.jsxs(
                                   "button",

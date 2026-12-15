@@ -344,16 +344,18 @@ function StyledIcon({ kind, classic, size = 16 }) {
   );
 }
 function AppearanceSwitch() {
-  const { appearance } = useApp().save.sound;
+  const { appearance, living } = useApp().save.sound;
   return (
     <div className="seg" role="group" aria-label="設備外觀">
-      {["geometry", "classic"].map((mode, i) => (
+      {["living", "geometry", "classic"].map((mode, i) => (
         <button
           key={mode}
-          aria-pressed={appearance === mode}
-          onClick={() => preference({ appearance: mode })}
+          aria-pressed={(living ? "living" : appearance) === mode}
+          onClick={() =>
+            preference(mode === "living" ? { living: true } : { living: false, appearance: mode })
+          }
         >
-          {i ? "經典" : "幾何"}
+          {["生活", "幾何", "經典"][i]}
         </button>
       ))}
     </div>

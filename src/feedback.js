@@ -1,5 +1,7 @@
 const preferences = {
   appearance: "geometry",
+  living: true,
+  lightMotion: false,
   scale: 100,
   density: 1,
   hue: 211,
@@ -72,6 +74,7 @@ function feedback(a, i, r) {
     o &&
     a === "evolve" &&
     !ei.reduced &&
+    !ei.lightMotion &&
     !o.closest(".gaming,.eco") &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {

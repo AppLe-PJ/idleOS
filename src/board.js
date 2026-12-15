@@ -9,12 +9,42 @@ function Board({ edit: a, open: i, sample: r }) {
     const Q = new ResizeObserver(([et]) => b(Math.floor(et.contentRect.width)));
     return (Q.observe(v.current), () => Q.disconnect());
   }, []);
-  const z = x >= 950 ? 16 : x >= 714 ? 12 : x >= 465 ? 8 : 4,
-    E = [9, 12, 16][o.sound.density],
-    A = "grid" + z,
-    _ = p.visible.filter((Q) => unlocked(Q, h)),
+  const live = o.sound.living;
+  const [height, measure] = k.useState(window.innerHeight);
+  k.useEffect(() => {
+    if (!g || !live) return;
+    const update = () => measure(window.innerHeight);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [g, live]);
+  const z = live
+      ? x >= 1110
+        ? 16
+        : x >= 820
+          ? 12
+          : x >= 552
+            ? 8
+            : 4
+      : x >= 950
+        ? 16
+        : x >= 714
+          ? 12
+          : x >= 465
+            ? 8
+            : 4,
+    E = (live ? (g ? [10, 14, 18] : [14, 20, 24]) : [9, 12, 16])[o.sound.density],
+    A = (live ? "living" : "grid") + z,
+    _ = (live ? orderLiving([...p.visible, ...(p.extras ?? [])]) : p.visible).filter((Q) =>
+      unlocked(Q, h),
+    ),
     j = _.join(),
-    L = k.useMemo(() => place(_, p.layouts[A], z), [j, p, A]);
+    L = k.useMemo(() => place(_, p.layouts[A], z, live), [j, p, A]);
+  // Leave room for the native toolbar and the two default desktop widgets.
+  const rowLimit = g
+    ? Math.max(39, Math.floor(((height * 100) / o.sound.scale - 76 - 7 * E) / 8))
+    : 80;
+  const rowHeight = Math.min(rowLimit, Math.max(49, Math.round((x + E) / z - E)));
   function B(Q) {
     const et = Q.map(({ i: ut, x: yt, y: I, w: P, h: Nt }) => ({
       i: ut,
@@ -52,11 +82,11 @@ function Board({ edit: a, open: i, sample: r }) {
                   cols: z,
                   compactType: null,
                   transformScale: o.sound.scale / 100,
-                  rowHeight: [47, 50, 54][o.sound.density],
+                  rowHeight: live ? rowHeight : [47, 50, 54][o.sound.density],
                   margin: [E, E],
                   containerPadding: [0, 0],
                   layout: L,
-                  draggableHandle: ".handle",
+                  draggableHandle: live ? ".cover" : ".handle",
                   draggableCancel: "button",
                   isDraggable: a,
                   isResizable: a,
@@ -65,7 +95,15 @@ function Board({ edit: a, open: i, sample: r }) {
                   children: _.map((Q) =>
                     c.jsx(
                       "div",
-                      { children: c.jsx(Card, { id: Q, g: h, sample: r, open: i, edit: a }) },
+                      {
+                        children: c.jsx(live ? LivingCard : Card, {
+                          id: Q,
+                          g: h,
+                          sample: r,
+                          open: i,
+                          edit: a,
+                        }),
+                      },
                       Q,
                     ),
                   ),

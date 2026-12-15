@@ -1,10 +1,13 @@
 const ni = {
+    time: "時鐘",
+    auto: "自動化",
+    rebuild: "系統重構",
     ...units,
     ..._3,
     ...ds,
     companion: "小芽",
     research: "科技研究",
-    clock: "時鐘",
+    clock: "番茄鐘",
     monitor: "系統監控",
     pulse: "脈衝",
   },
@@ -23,6 +26,11 @@ const ni = {
   R3 = [Zd, bs, tg, BS, US, xo];
 function Wd({ id: a }) {
   const i = O3[a];
+  if (!i)
+    return c.jsx(Glyph, {
+      kind: a === "time" ? "clock" : a === "auto" ? "automation" : "rebuild",
+      mini: true,
+    });
   return c.jsx("span", {
     className: "badge " + a,
     children: c.jsx(StyledIcon, { kind: a, classic: i, size: 19 }),

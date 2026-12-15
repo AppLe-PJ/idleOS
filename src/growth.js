@@ -13,9 +13,31 @@ function tier(a, i) {
 }
 
 const editions = ["Origin", "Refined", "Resonance", "Quantum", "Singularity", "Transcendence"];
+const skinSource = {
+  capacitor: "core",
+  amplifier: "core",
+  pulse: "core",
+  mixer: "processor",
+  monitor: "processor",
+  clock: "companion",
+  time: "companion",
+  task: "companion",
+  note: "companion",
+  synth: "storage",
+  sorter: "storage",
+  recycler: "storage",
+  mirror: "storage",
+  signal: "research",
+  launcher: "research",
+  auto: "research",
+  rebuild: "research",
+};
 function ownedTier(g, d) {
+  d = skinSource[d] ?? d;
   return Math.max(g.collection[d] ?? 0, tier(g, d));
 }
 function look(g, d) {
-  return Math.min(ownedTier(g, d), g.skins[d] || tier(g, d));
+  const max = ownedTier(g, d),
+    choice = g.skins[d];
+  return Number.isInteger(choice) && choice > 0 && choice <= max ? choice : max;
 }

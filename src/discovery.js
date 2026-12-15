@@ -140,57 +140,59 @@ function Journal({ g: a }) {
       }),
       c.jsx("h3", { children: "設備圖鑑" }),
       c.jsx("small", {
-        children: "點選收藏固定外觀，再點一次恢復自動進化。能力維持原等級。",
+        children: "外觀不改變設備能力。幾何與經典模式可再點一次取消固定。",
       }),
       c.jsx(AppearanceSwitch, {}),
-      devices.map((r, o) =>
-        c.jsxs(
-          "div",
-          {
-            className: "row catalog",
-            children: [
-              c.jsx(Wd, { id: r }),
-              c.jsxs("b", {
-                className: "spacer",
-                children: [ni[r], " · ", progress(a, r)],
-              }),
-              marks.map((f, h) =>
-                c.jsxs(
-                  "button",
-                  {
-                    title: editions[h],
-                    disabled: h >= ownedTier(a, r),
-                    "aria-pressed": look(a, r) === h + 1,
-                    onClick: () =>
-                      patchGame({
-                        skins: {
-                          ...a.skins,
-                          [r]: a.skins[r] === h + 1 ? 0 : h + 1,
-                        },
-                      }),
-                    className: h < ownedTier(a, r) ? "learned" : "locked",
-                    children: [
-                      c.jsx(CatalogIcon, {
-                        kind: r,
-                        level: h + 1,
-                        label: X3[o][h],
-                      }),
-                      c.jsx("small", {
-                        children:
-                          h < ownedTier(a, r)
-                            ? (a.skins[r] === h + 1 ? "● " : "") + "MK." + f
-                            : (o === 3 ? "科技 " : o === 4 ? "成長 " : "Lv.") + steps[r][h],
-                      }),
-                    ],
-                  },
-                  h,
-                ),
-              ),
-            ],
-          },
-          r,
-        ),
-      ),
+      useApp().save.sound.living
+        ? c.jsx(Wardrobe, { g: a })
+        : devices.map((r, o) =>
+            c.jsxs(
+              "div",
+              {
+                className: "row catalog",
+                children: [
+                  c.jsx(Wd, { id: r }),
+                  c.jsxs("b", {
+                    className: "spacer",
+                    children: [ni[r], " · ", progress(a, r)],
+                  }),
+                  marks.map((f, h) =>
+                    c.jsxs(
+                      "button",
+                      {
+                        title: editions[h],
+                        disabled: h >= ownedTier(a, r),
+                        "aria-pressed": look(a, r) === h + 1,
+                        onClick: () =>
+                          patchGame({
+                            skins: {
+                              ...a.skins,
+                              [r]: a.skins[r] === h + 1 ? 0 : h + 1,
+                            },
+                          }),
+                        className: h < ownedTier(a, r) ? "learned" : "locked",
+                        children: [
+                          c.jsx(CatalogIcon, {
+                            kind: r,
+                            level: h + 1,
+                            label: X3[o][h],
+                          }),
+                          c.jsx("small", {
+                            children:
+                              h < ownedTier(a, r)
+                                ? (a.skins[r] === h + 1 ? "● " : "") + "MK." + f
+                                : (o === 3 ? "科技 " : o === 4 ? "成長 " : "Lv.") + steps[r][h],
+                          }),
+                        ],
+                      },
+                      h,
+                    ),
+                  ),
+                ],
+              },
+              r,
+            ),
+          ),
       c.jsxs("h3", {
         children: ["成就 · ", i.filter(([, r, o]) => r >= o).length, " / ", i.length],
       }),

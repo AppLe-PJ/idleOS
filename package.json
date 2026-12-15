@@ -1,13 +1,13 @@
 {
   "name": "idleos",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "type": "module",
   "scripts": {
     "recover": "node scripts/recover.mjs",
     "build": "node scripts/build.mjs",
     "build:living": "node scripts/living.mjs",
-    "pretest": "node scripts/living.mjs",
+    "pretest": "node scripts/build.mjs && node scripts/living.mjs",
     "test": "node --test tests/*.test.mjs",
     "windows": "tauri build --no-bundle",
     "simulate": "node --test --test-name-pattern=cadence tests/evolution.test.mjs"

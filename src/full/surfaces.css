@@ -1,0 +1,784 @@
+.app[data-appearance="living"] {
+  --ink: #23303b;
+  --mute: #697887;
+  --fine: #dde4e9;
+  --live: #38b596;
+  --glass: 0 10px 26px #374c680d, 0 2px 5px #40557208, inset 0 1px 0 white;
+  color: var(--ink);
+}
+.full[data-appearance="living"],
+.art {
+  background: linear-gradient(155deg, #ffffff70, transparent 60%), hsl(var(--tone) 32% 96%);
+}
+.full[data-appearance="living"] main {
+  max-width: 1360px;
+}
+[data-appearance="living"] .goal {
+  margin-top: 30px;
+}
+.ex {
+  --round: 22px;
+  --flow: 3.4s;
+  --tint: #ffffffed;
+  font-variant-numeric: tabular-nums;
+}
+.ex[data-mk="2"] {
+  --round: 32px 20px;
+  --flow: 3s;
+  --tint: #ffffffdc;
+}
+.ex[data-mk="3"] {
+  --round: 18px 36px 36px 18px;
+  --flow: 2.7s;
+  --tint: linear-gradient(125deg, white, var(--paper));
+}
+.ex[data-mk="4"] {
+  --round: 32px 13px 32px 13px;
+  --flow: 2.45s;
+  --tint: linear-gradient(35deg, var(--paper), #fffe);
+}
+.ex[data-mk="5"] {
+  --round: 34px;
+  --flow: 2s;
+  --tint: #ffffffae;
+  --glass: 0 8px 23px #41567410, inset 0 -4px 0 #dae4ef50;
+}
+.ex[data-mk="6"] {
+  --round: 21px;
+  --flow: 4s;
+  --tint: #ffffffbd;
+  --glass: 0 3px 9px #364d630a, inset 0 1px white;
+}
+.ex .skinButton {
+  position: absolute;
+  bottom: 1px;
+  right: 1px;
+  width: 30px;
+  height: 26px;
+  opacity: 0;
+  border-radius: 16px;
+  background: #fffe;
+  box-shadow: 0 2px 8px #27446016;
+  transition: opacity 0.18s;
+  z-index: 4;
+}
+.ex:hover .skinButton,
+.ex .skinButton:focus-visible {
+  opacity: 1;
+}
+.ex .bigDetail {
+  display: none;
+}
+@container (min-height:338px) and (min-width:330px) {
+  .ex .bigDetail {
+    display: block;
+    color: var(--mute);
+    font-size: 13px;
+  }
+  .cpuFace .bigDetail {
+    order: -1;
+    position: absolute;
+    top: 46%;
+    left: 50%;
+  }
+}
+.ex .clockInfo {
+  font-size: 12px;
+  color: var(--mute);
+  padding: 0;
+}
+.ex .piece {
+  grid-template: 100% / 100%;
+}
+.ex .edge {
+  gap: 6px;
+  min-width: 0;
+}
+.ex .edge small {
+  color: var(--mute);
+}
+.ex .pet .sprout {
+  max-width: none;
+  max-height: 154px;
+}
+.ex .pet .meadow {
+  filter: none;
+}
+.ex .pet .worn {
+  position: absolute;
+  top: 12%;
+  left: 55%;
+  z-index: 1;
+  pointer-events: none;
+}
+.worn svg,
+.gardenLink svg {
+  width: 18px;
+  height: 18px;
+}
+.ex .habitat form {
+  padding-left: 6px;
+  gap: 6px;
+}
+.ex .habitat form .gardenLink {
+  background: transparent;
+}
+.habitat.evening {
+  background: radial-gradient(ellipse closest-side, #dae6f8, transparent);
+}
+.evening .meadow {
+  opacity: 0.78;
+}
+.starDust .pet:after {
+  content: "✧";
+  color: #7196c3;
+  position: absolute;
+  top: 30%;
+  left: 20%;
+}
+.ex .gemsFloat {
+  animation: bobGem 5s ease-in-out infinite alternate;
+}
+.ex .ripples {
+  animation: ripple 6s ease-in-out infinite alternate;
+}
+@keyframes bobGem {
+  to {
+    transform: translateY(5px);
+  }
+}
+@keyframes ripple {
+  to {
+    transform: translateX(8px);
+    opacity: 0.4;
+  }
+}
+.ex
+  :is(
+    .labFace,
+    .scope,
+    .pulseFace,
+    .satFace,
+    .listFace,
+    .utilityFace,
+    .ampFace,
+    .synthFace,
+    .blendFace,
+    .linkFace
+  ) {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--round);
+  padding: clamp(12px, 11cqmin, 26px) clamp(14px, 7cqw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  background: var(--tint);
+  gap: 5px;
+  overflow: hidden;
+  font-size: 13px;
+}
+.ex :is(.labFace, .synthFace, .ampFace) {
+  --accent: #7864ab;
+}
+.ex .edge button,
+.ex button.edge {
+  padding: 0;
+  color: inherit;
+  font-size: 12px;
+}
+.ex .labFace .edge:first-child {
+  justify-content: space-between;
+}
+.labFace .studyName b {
+  font-size: 15px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.labFace .studyName small {
+  white-space: nowrap;
+}
+.constellation,
+.ampFace svg {
+  color: var(--accent);
+  width: 100%;
+  min-height: 0;
+  max-height: 40%;
+  overflow: visible;
+}
+.constellation path {
+  transition: stroke-dasharray 0.6s linear;
+}
+.ex .violetAction {
+  border-radius: 32px;
+  background: #efedf9;
+  color: #665397;
+  font-size: 13px;
+  padding: 6px 14px;
+  align-self: flex-start;
+}
+.ex .violetAction:hover:not(:disabled) {
+  background: #e7e2f9;
+}
+.ex .scope {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 14%;
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid #b6c7da70;
+}
+.scope > div {
+  width: 43%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+}
+.scope svg {
+  width: 100%;
+  height: 62%;
+  color: #498cb8;
+  stroke-width: 1.6;
+}
+.scope > div + div svg {
+  color: var(--live);
+}
+.scope small {
+  color: var(--mute);
+}
+.ex .pulseFace {
+  position: relative;
+  border-radius: 50%;
+  width: 100cqmin;
+  height: 100cqmin;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: #587eb5;
+}
+.ex .pulseFace svg {
+  position: absolute;
+  inset: 2%;
+  width: 96%;
+  height: 96%;
+  stroke-width: 3;
+}
+.pulseFace b {
+  font-size: clamp(20px, 22cqmin, 36px);
+}
+.pulseFace.beating {
+  opacity: 1;
+  color: #288a75;
+}
+.beating svg {
+  animation: spin 12s linear infinite;
+}
+.ex .satFace {
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  color: var(--tune);
+}
+.satFace svg {
+  width: 52%;
+  height: 45%;
+  stroke-width: 2.5;
+}
+.satFace.isBusy path:last-child {
+  animation: cycle var(--flow) linear infinite;
+}
+@keyframes cycle {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+.ex .listFace {
+  border-radius: var(--round);
+  background: #ffffffb8;
+  box-shadow: none;
+}
+.listFace .taskList {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+  color: var(--mute);
+  padding: 4px 0;
+}
+.listFace .taskList > span {
+  display: flex;
+  height: 100%;
+  align-items: center;
+}
+.listFace .todo {
+  height: auto;
+  min-height: 28px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.listFace .todo[aria-checked="true"] {
+  animation: checkOff 0.5s ease both;
+}
+@keyframes checkOff {
+  to {
+    opacity: 0.3;
+    transform: translateX(5px);
+  }
+}
+.ex .timeFace {
+  width: 100%;
+  height: 100%;
+  line-height: 1.2;
+  flex-direction: column;
+  font-weight: 500;
+  gap: 5px;
+  background: none;
+  color: var(--tune);
+}
+.timeFace strong {
+  font-size: clamp(32px, 19cqw, 62px);
+  letter-spacing: -0.045em;
+  font-weight: 450;
+}
+.timeFace strong small {
+  font-size: 0.42em;
+  margin-left: 8px;
+  color: var(--mute);
+  letter-spacing: 0;
+}
+.timeFace span {
+  font-size: 13px;
+}
+.ex .utilityFace {
+  padding: 6px;
+  justify-content: center;
+  align-items: center;
+  border-radius: min(38cqmin, 26px);
+  color: var(--tune);
+  position: relative;
+}
+.ex .utilityFace svg {
+  width: 21px;
+  height: 21px;
+}
+.ex .utilityFace i {
+  position: absolute;
+  top: 16%;
+  right: 16%;
+  width: 6px;
+  height: 6px;
+  background: #dfa348;
+  border-radius: 50%;
+}
+.ex .u-note {
+  color: #987544;
+  background: #fffaf0;
+}
+.ex .u-launcher {
+  border-radius: 50%;
+  color: #5682bb;
+  width: 100cqmin;
+  height: 100cqmin;
+}
+.ex .utilityFace small {
+  max-width: 95%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@container (max-width:110px) or (max-height:70px) {
+  .utilityFace span,
+  .utilityFace small {
+    display: none;
+  }
+}
+.ampFace.isBusy svg {
+  animation: waves var(--flow) infinite alternate ease-in-out;
+}
+@keyframes waves {
+  to {
+    transform: scaleY(0.5);
+  }
+}
+.ex .synthFace {
+  flex-direction: row;
+  align-items: center;
+}
+.synthFace svg {
+  width: 26%;
+  height: 76%;
+  color: #649bc6;
+}
+.synthFace > div {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+.synthFace small {
+  color: var(--mute);
+}
+.ex.flash .synthFace path:first-child {
+  animation: cleave 0.52s;
+}
+.ex.flash .synthFace path:last-child {
+  animation: cleave 0.52s;
+  --split: 9px;
+}
+@keyframes cleave {
+  50% {
+    translate: 0 var(--split, -9px);
+  }
+}
+.ex .blendFace {
+  justify-content: center;
+  gap: 10cqh;
+}
+.blendFace input {
+  width: 100%;
+}
+.blendFace small {
+  color: var(--mute);
+}
+.ex .linkFace {
+  padding: 0;
+  border-radius: 100px;
+}
+.linkFace .eventButton,
+.linkFace .mirrorButton {
+  width: 100%;
+  justify-content: center;
+  height: 100%;
+  font-size: 12px;
+  padding: 0 6px;
+  gap: 6px;
+  border-radius: inherit;
+}
+.linkFace svg {
+  width: 20px;
+  height: 20px;
+}
+.received svg {
+  animation: waves 1.8s infinite alternate;
+}
+.ex[data-mk="2"] :is(.utilityFace, .linkFace, .timeFace) {
+  border-radius: var(--round);
+  background: #fafdff;
+}
+.ex[data-mk="3"] :is(.utilityFace, .linkFace, .timeFace) {
+  border-radius: var(--round);
+  background: var(--tint);
+}
+.ex[data-mk="4"] :is(.utilityFace, .linkFace, .timeFace) {
+  border-radius: var(--round);
+  background: #edf4f9;
+}
+.ex[data-mk="5"] :is(.utilityFace, .linkFace, .timeFace) {
+  border-radius: 32px;
+  background: var(--tint);
+  box-shadow: var(--glass);
+}
+.ex[data-mk="6"] :is(.utilityFace, .linkFace, .timeFace) {
+  border-radius: 18px;
+  background: transparent;
+  box-shadow: none;
+  border: 1px solid #a5bbce80;
+}
+@container (max-height:157px) {
+  .ex :is(.labFace, .listFace) {
+    padding: 9px 14px;
+    gap: 2px;
+  }
+  .ex .violetAction {
+    padding: 4px 10px;
+  }
+  .labFace .studyName b {
+    font-size: 13px;
+  }
+  .listFace .taskList {
+    padding: 0;
+  }
+  .ex .blendFace {
+    gap: 6cqh;
+  }
+}
+@container (max-width:225px) {
+  .ex .synthFace {
+    padding: 9px;
+    justify-content: space-around;
+  }
+  .synthFace svg {
+    width: 20%;
+  }
+  .ex .scope {
+    flex-direction: column;
+    gap: 10%;
+    padding: 10px;
+  }
+  .scope > div {
+    width: 100%;
+    height: 45%;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+  }
+  .scope svg {
+    width: 44%;
+  }
+  .ex .habitat form {
+    width: 100%;
+  }
+  .ex .clockInfo {
+    display: none;
+  }
+}
+.wardrobe .swatch {
+  display: grid;
+  place-items: center;
+  min-height: 170px;
+  background: var(--paper);
+  padding: 20px 8px;
+  border-radius: 25px;
+  margin: 14px 0;
+}
+.wardrobe select,
+.artBar select {
+  background: white;
+  color: var(--ink);
+  font-size: 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--fine);
+  border-radius: 14px;
+}
+.artBar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 24px;
+  background: #ffffffca;
+}
+.artBar small,
+.specimen > button {
+  color: var(--mute);
+}
+.artGrid {
+  max-width: 1690px;
+  margin: auto;
+  padding: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--column), 100%), 1fr));
+  gap: 48px 12px;
+}
+.specimen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-width: 0;
+}
+.specimen > button {
+  font-size: 13px;
+  font-weight: 500;
+}
+[data-motion="light"] :is(.ex, .swatch) *:not(.todo),
+.app:is(.gaming, .eco) .ex * {
+  animation: none !important;
+  transition-duration: 0.1s;
+}
+@media (max-width: 540px) {
+  .artGrid {
+    padding: 24px 14px;
+  }
+}
+.ex .timeRead {
+  padding: 0;
+  background: none;
+}
+.ex .minutes select {
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--mute);
+}
+.ex .blendFace input {
+  accent-color: var(--tune);
+}
+.ex[data-mk="2"] .blendFace input,
+.ex[data-mk="5"] .blendFace input {
+  filter: saturate(0.65);
+}
+.ex[data-mk="4"] .blendFace,
+.ex[data-mk="6"] .blendFace {
+  background: linear-gradient(90deg, hsl(var(--tone) 50% 93%) var(--load), #fffd 0);
+}
+.ex[data-mk="6"] .focusFace {
+  background: #fff9;
+  border: 0;
+}
+.ex[data-mk="6"] .pace rect {
+  stroke-width: 5;
+}
+.ex[data-mk="6"] .minutes label {
+  color: #a26952;
+}
+.ex[data-mk="6"] .storeFace {
+  background: #ffffffde;
+}
+.ex[data-mk="6"] .sheet {
+  border-radius: 6px;
+}
+@container (max-width:100px) {
+  .ex .cover {
+    font-size: 0;
+  }
+  .ex .cover button {
+    right: 1px;
+    top: 1px;
+    width: 22px;
+    height: 22px;
+  }
+  .ex .skinButton {
+    right: 0;
+    bottom: 0;
+    width: 20px;
+    height: 18px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ex * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.satFace:is(:hover, :focus-visible) .geoBlock {
+  transform: translate(4px, 4px) rotate(10deg);
+  transform-origin: 9px 9px;
+}
+@container (max-height:110px) {
+  .ex .clockInfo {
+    display: none;
+  }
+  .ex .scope {
+    padding: 7px 12px;
+  }
+  .ex .labFace,
+  .ex .listFace {
+    padding: 5px 12px;
+  }
+  .ex .labFace .constellation {
+    display: none;
+  }
+  .ex .satFace {
+    padding: 6px 9px;
+    gap: 2px;
+  }
+  .ex .blendFace {
+    padding: 8px 15px;
+    gap: 2px;
+  }
+  .ex .timeFace strong {
+    font-size: 32px;
+  }
+  .ex .ampFace {
+    padding: 6px 15px;
+  }
+  .ex .synthFace > div {
+    gap: 0;
+  }
+  .ex .utilityFace small {
+    display: none;
+  }
+}
+@container (max-height:180px) {
+  .ex .cell .tap > svg,
+  .ex .cell h2 small {
+    display: none;
+  }
+  .ex .cell .tap {
+    gap: 2px;
+  }
+  .ex .cell .tap strong {
+    font-size: 22px;
+  }
+  .ex .speech {
+    max-height: 43px;
+    overflow: auto;
+    padding: 4px 10px;
+  }
+  .ex .habitat form {
+    height: 30px;
+  }
+}
+.outfitTools {
+  margin-top: 16px;
+}
+.outfitTools button {
+  font-size: 13px;
+  color: var(--tune);
+}
+.ex[data-mk="2"] .satFace .geoBlock {
+  rx: 5px;
+}
+.ex[data-mk="3"] .satFace .geoBlock {
+  rx: 7px;
+}
+.ex[data-mk="4"] .satFace .glyph {
+  transform: rotate(45deg);
+}
+.ex[data-mk="5"] .satFace .geoBlock {
+  rx: 6px;
+  fill-opacity: 0.32;
+}
+.ex[data-mk="6"] .satFace .geoBlock {
+  rx: 0;
+  fill-opacity: 0.55;
+  stroke: none;
+}
+.ex[data-mk="2"] .scope,
+.ex[data-mk="4"] .scope {
+  background: var(--tint);
+  border: none;
+}
+.ex[data-mk="5"] .scope,
+.ex[data-mk="6"] .scope {
+  border: none;
+  border-bottom: 2px solid var(--rim);
+}
+.ex[data-mk="6"] .scope {
+  border-radius: 0;
+}
+.ex[data-mk="3"] .listFace,
+.ex[data-mk="5"] .listFace {
+  border-left: 3px solid var(--rim);
+  background: var(--tint);
+}
+.ex[data-mk="6"] .listFace {
+  background: none;
+  border: 0;
+}
+.ex[data-mk="6"] .timeFace strong {
+  font-weight: 350;
+}
+.ex[data-mk="6"] .timeFace span {
+  letter-spacing: 0.2em;
+}
+.ex:is([data-mk="2"], [data-mk="4"]) .timeFace strong small {
+  vertical-align: super;
+}
+.ex .skinButton:focus-visible {
+  outline: 2px solid var(--tune);
+}
+.ex-research .skinButton,
+.ex-task .skinButton {
+  top: 0;
+  bottom: auto;
+  right: 0;
+}
+@media (hover: none) {
+  .ex .skinButton {
+    opacity: 0.9;
+  }
+}

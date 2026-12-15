@@ -27,6 +27,15 @@ function toast(a, i = 2800) {
   (clearTimeout(Ly), Ca({ notice: a }), (Ly = window.setTimeout(() => Ca({ notice: "" }), i)));
 }
 function modify(a, i = !0) {
+  if (a.game) {
+    const game = a.game;
+    let collection = game.collection;
+    for (const id of devices) {
+      const rank = tier(game, id);
+      if (rank > (collection[id] ?? 0)) collection = { ...collection, [id]: rank };
+    }
+    if (collection !== game.collection) a = { ...a, game: { ...game, collection } };
+  }
   const r = gs(),
     o = _e.save;
   (Ca({ save: { ...o, [r]: { ...o[r], ...a } } }), i && saveNow());
@@ -142,8 +151,12 @@ function dispatch(a) {
         (feedback("unlock"),
           toast(
             "已解鎖" +
-              ({ monitor: "系統監控", pulse: "脈衝", synth: "合成器", amplifier: "增幅器" }[f] ??
-                "新元件") +
+              ({
+                monitor: "系統監控",
+                pulse: "脈衝",
+                synth: "合成器",
+                amplifier: "增幅器",
+              }[f] ?? "新元件") +
               " · 可從元件庫加入",
           ));
       }, 1500),
@@ -170,7 +183,7 @@ function preview(a, i, r) {
     f = r ?? steps[a][i],
     h = {
       ...o,
-      skins: { ...o.skins, [a]: 0 },
+      skins: { ...o.skins, [a]: r === undefined ? i + 1 : 0 },
       ...(a === "companion"
         ? { bond: f }
         : a === "research"
@@ -206,7 +219,12 @@ function boardChange(a) {
 function toggle(a) {
   const i = _e.save[gs()].boards[_e.save.mode],
     r = i.visible.includes(a) ? i.visible.filter((o) => o !== a) : [...i.visible, a];
-  boardChange({ visible: r });
+  if (extraIds.includes(a)) {
+    const old = _e.save[gs()].boards[_e.save.mode].extras ?? [];
+    boardChange({
+      extras: old.includes(a) ? old.filter((d) => d !== a) : [...old, a],
+    });
+  } else boardChange({ visible: r });
 }
 function developer(a) {
   if (a === "switch") {
@@ -255,7 +273,9 @@ function developer(a) {
     return;
   }
   if (a === "event") {
-    modify({ game: receive({ ...i, nextSignal: i.at, signal: -1 }, Math.random()) });
+    modify({
+      game: receive({ ...i, nextSignal: i.at, signal: -1 }, Math.random()),
+    });
     return;
   }
   if (
@@ -270,7 +290,9 @@ function developer(a) {
         },
       }),
     a === "unlock" &&
-      modify({ game: { ...i, job: null, queue: [], tech: techs.map((r, o) => o) } }),
+      modify({
+        game: { ...i, job: null, queue: [], tech: techs.map((r, o) => o) },
+      }),
     a === "skip")
   ) {
     const r = (o) => (o ? o - 36e5 : 0);

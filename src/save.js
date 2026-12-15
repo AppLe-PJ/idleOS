@@ -86,6 +86,7 @@ function migrate(a) {
 }
 let ky = Promise.resolve();
 function persist(a) {
+  if (artOnly) return Promise.resolve();
   const i = JSON.stringify(a);
   if (!native)
     try {
