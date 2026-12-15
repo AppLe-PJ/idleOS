@@ -1,3 +1,6 @@
 a6293544cdff0f1c07b6fd488e31dda002c4728b40066eed3f7e512e36391656  releases/IDLE.OS-0.3.0-Windows-x64.zip
+f24f3382282cf14e0f6d3c8849a58392f2731c0d2e6db0c4e87acd4929c9e1a9  releases/IDLE.OS-0.3.1-HTML.zip
+8d47c104d65aeaefe320c835ebe745a5da6582317b8c8b62a6972ab701dc76fb  releases/IDLE.OS-0.3.1-Windows-x64.zip
 3eea62bc936d6e4c5c1cfd284899cfc3f3628e956df91ea9509c50606c867bde  releases/IDLE.OS-V0.2.html
+9189d5ee4cc71ed0190ad7d794478b069eb74b0263efeb9f89ba6eea8a9614cc  releases/IDLE.OS-V0.3.1.html
 b25efce596a5e827d598f6be2a7ca36ad338a10f3825ef6b4b40e468f557fcd2  releases/IDLE.OS-V0.3.html
