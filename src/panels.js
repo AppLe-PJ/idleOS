@@ -1,6 +1,7 @@
 const Tp = {
   ...ds,
-  control:"生產調度",tree:"科技樹",
+  control: "生產調度",
+  tree: "科技樹",
   journal: "圖鑑與成就",
   links: "元件連接",
   library: "元件庫",
@@ -46,31 +47,33 @@ function Panels({ panel: a, close: i, open: r }) {
                     "上的元件。隱藏後仍會持續生產。",
                   ],
                 }),
-                widgetIds.filter(id=>id!=="mirror"||unlocked(id,m)).map((v) =>
-                  c.jsxs(
-                    "div",
-                    {
-                      className: "row",
-                      children: [
-                        c.jsx(Wd, { id: v }),
-                        c.jsx("b", { children: ni[v] }),
-                        c.jsx("span", { className: "spacer" }),
-                        unlocked(v, m)
-                          ? c.jsx("button", {
-                              className: "soft",
-                              onClick: () => toggle(v),
-                              children: g.visible.includes(v)
-                                ? c.jsxs(c.Fragment, { children: [c.jsx(ag, {}), "移除"] })
-                                : c.jsxs(c.Fragment, { children: [c.jsx(fs, {}), "加入"] }),
-                            })
-                          : c.jsxs("small", {
-                              children: [c.jsx(ng, { size: 13 }), " ", techs[Xd[v]].name],
-                            }),
-                      ],
-                    },
-                    v,
+                widgetIds
+                  .filter((id) => id !== "mirror" || unlocked(id, m))
+                  .map((v) =>
+                    c.jsxs(
+                      "div",
+                      {
+                        className: "row",
+                        children: [
+                          c.jsx(Wd, { id: v }),
+                          c.jsx("b", { children: ni[v] }),
+                          c.jsx("span", { className: "spacer" }),
+                          unlocked(v, m)
+                            ? c.jsx("button", {
+                                className: "soft",
+                                onClick: () => toggle(v),
+                                children: g.visible.includes(v)
+                                  ? c.jsxs(c.Fragment, { children: [c.jsx(ag, {}), "移除"] })
+                                  : c.jsxs(c.Fragment, { children: [c.jsx(fs, {}), "加入"] }),
+                              })
+                            : c.jsxs("small", {
+                                children: [c.jsx(ng, { size: 13 }), " ", techs[Xd[v]].name],
+                              }),
+                        ],
+                      },
+                      v,
+                    ),
                   ),
-                ),
                 c.jsx("button", {
                   className: "soft wide",
                   onClick: () => {
@@ -80,14 +83,21 @@ function Panels({ panel: a, close: i, open: r }) {
                 }),
               ],
             }),
-          a==="control"&&c.jsx(Control,{g:m}),a === "tree" && c.jsx(Tree, { g: m }),
+          a === "control" && c.jsx(Control, { g: m }),
+          a === "tree" && c.jsx(Tree, { g: m }),
           a === "journal" && c.jsx(Journal, { g: m }),
           a === "links" && c.jsx(Flow, { g: m }),
           a === "timer" &&
             c.jsxs(c.Fragment, {
               children: [
                 c.jsxs("p", {
-                  children: ["累計完成 ", m.timer.done," 回專注 · V0.3 累計 ",m.focusMinutes," 分鐘。選擇時長會重設本次進度。"],
+                  children: [
+                    "累計完成 ",
+                    m.timer.done,
+                    " 回專注 · V0.3 累計 ",
+                    m.focusMinutes,
+                    " 分鐘。選擇時長會重設本次進度。",
+                  ],
                 }),
                 [1, 15, 25, 45].map((v) =>
                   c.jsxs(
@@ -112,7 +122,7 @@ function Panels({ panel: a, close: i, open: r }) {
           a === "settings" &&
             c.jsxs(c.Fragment, {
               children: [
-                c.jsx(DisplaySettings,{prefs:f.sound}),
+                c.jsx(DisplaySettings, { prefs: f.sound }),
                 c.jsx("p", { children: "音效與動態" }),
                 ["master", "effects"].map((v, x) =>
                   c.jsxs(
@@ -254,7 +264,8 @@ function Panels({ panel: a, close: i, open: r }) {
                         },
                         children: "展示全部 19 個元件 · 重設測試進度",
                       }),
-                      c.jsx(Simulation,{}),["core", "processor", "storage"].map((v) =>
+                      c.jsx(Simulation, {}),
+                      ["core", "processor", "storage"].map((v) =>
                         c.jsxs(
                           "label",
                           {

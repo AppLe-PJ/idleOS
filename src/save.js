@@ -16,7 +16,8 @@ const widgetIds = [
     "amplifier",
     "synth",
     "monitor",
-    "pulse","mirror",
+    "pulse",
+    "mirror",
   ],
   defaults = () => ({
     full: { visible: widgetIds.slice(0, 12), layouts: {} },
@@ -27,7 +28,9 @@ const widgetIds = [
 async function loadSave() {
   const a = native
     ? await W("read_state")
-    : (localStorage.getItem(saveKey) ?? localStorage.getItem("idle.os.v2") ?? localStorage.getItem("idle.os.v1"));
+    : (localStorage.getItem(saveKey) ??
+      localStorage.getItem("idle.os.v2") ??
+      localStorage.getItem("idle.os.v1"));
   return a
     ? migrate(a)
     : {
@@ -70,7 +73,11 @@ function migrate(a) {
       }
     ((r.tools ??= { note: "", tasks: [] }),
       (r.game = {
-        ...fresh(r.game.at),capacityFactor:i.version<3&&r.game.storage>9?2**(r.game.storage-9)/(r.game.storage/9)**balance.storagePower:1,
+        ...fresh(r.game.at),
+        capacityFactor:
+          i.version < 3 && r.game.storage > 9
+            ? 2 ** (r.game.storage - 9) / (r.game.storage / 9) ** balance.storagePower
+            : 1,
         ...r.game,
         links: routes.map((o, f) => r.game.links?.[f] ?? !0),
       }));

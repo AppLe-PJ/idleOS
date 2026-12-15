@@ -36,9 +36,13 @@ function refreshGame() {
     i = advance(a, Date.now()),
     r =
       _e.save.sound.events && i.signal < 0 && i.at >= i.nextSignal ? receive(i, Math.random()) : i;
-  if(r.tech.length>a.tech.length){feedback("research","research");toast("研究完成 · "+techs[r.tech.at(-1)].name)}
- for(const d of devices)if(tier(r,d)>tier(a,d))feedback("evolve",d,"MK."+marks[tier(r,d)-1])
- if (
+  if (r.tech.length > a.tech.length) {
+    feedback("research", "research");
+    toast("研究完成 · " + techs[r.tech.at(-1)].name);
+  }
+  for (const d of devices)
+    if (tier(r, d) > tier(a, d)) feedback("evolve", d, "MK." + marks[tier(r, d) - 1]);
+  if (
     (r !== i && toast("收到新訊號 · " + signalNames[r.signal]),
     modify({ game: r }, !1),
     r.timer.done > a.timer.done)
@@ -46,7 +50,15 @@ function refreshGame() {
     toast("專注完成！起身走走，讓眼睛休息一下。", 7e3);
   else if (r.at - a.at >= 6e4) {
     const o = Math.floor(r.energy - a.energy);
-    toast("歡迎回來 · 能源 " + (o >= 0 ? "+" : "") + o + "　資料 " +(r.data>=a.data?"+":"")+ fmt(r.data - a.data), 6e3);
+    toast(
+      "歡迎回來 · 能源 " +
+        (o >= 0 ? "+" : "") +
+        o +
+        "　資料 " +
+        (r.data >= a.data ? "+" : "") +
+        fmt(r.data - a.data),
+      6e3,
+    );
   }
   return r;
 }
@@ -101,7 +113,8 @@ function dispatch(a) {
               ? "資料 +" + fmt(r.data - i.data)
               : "結晶 +" + (r.crystals - i.crystals)),
       )),
-    a.type==="mirror"&&feedback("gain","mirror","+"+fmt(r.data-i.data)),a.type === "plant" && feedback("unlock", "companion", "開花！"),
+    a.type === "mirror" && feedback("gain", "mirror", "+" + fmt(r.data - i.data)),
+    a.type === "plant" && feedback("unlock", "companion", "開花！"),
     a.type === "tap" &&
       feedback(
         "gain",
@@ -116,7 +129,7 @@ function dispatch(a) {
     a.type === "upgrade" && toast(units[a.key] + " 已升至 Lv. " + r[a.key]),
     a.type === "research" &&
       toast(
-        (r.job?"研究開始 · ":"研究完成 · ") +
+        (r.job ? "研究開始 · " : "研究完成 · ") +
           techs[a.id].name +
           (stage(r) !== stage(i) ? "　進入" + stages[stage(r) - 1] : ""),
       ),
@@ -156,11 +169,12 @@ function preview(a, i, r) {
   const o = refreshGame(),
     f = r ?? steps[a][i],
     h = {
-      ...o,skins:{...o.skins,[a]:0},
+      ...o,
+      skins: { ...o.skins, [a]: 0 },
       ...(a === "companion"
         ? { bond: f }
         : a === "research"
-          ? {queue:[],job:null, tech: techs.slice(0, f).map((p, g) => g) }
+          ? { queue: [], job: null, tech: techs.slice(0, f).map((p, g) => g) }
           : { [a]: f }),
     },
     m = stats(h);
@@ -176,7 +190,7 @@ function preview(a, i, r) {
       (_e.save.lab.boards[_e.save.mode].visible.includes(a) || toggle(a),
       setTimeout(() => feedback("evolve", a, "MK." + marks[i]), 120)));
 }
-const Xd = { mirror:111,monitor: 0, pulse: 5, amplifier: 8, synth: 11 };
+const Xd = { mirror: 111, monitor: 0, pulse: 5, amplifier: 8, synth: 11 };
 function unlocked(a, i) {
   const r = Xd[a];
   return r === void 0 || i.tech.includes(r);
@@ -231,7 +245,8 @@ function developer(a) {
             "pulse",
             "monitor",
             "sorter",
-            "recycler","mirror",
+            "recycler",
+            "mirror",
           ],
           layouts: {},
         },
@@ -254,7 +269,8 @@ function developer(a) {
           data: stats(i).dataCap,
         },
       }),
-    a === "unlock" && modify({ game: { ...i,job:null,queue:[],tech:techs.map((r, o) => o) } }),
+    a === "unlock" &&
+      modify({ game: { ...i, job: null, queue: [], tech: techs.map((r, o) => o) } }),
     a === "skip")
   ) {
     const r = (o) => (o ? o - 36e5 : 0);
@@ -262,7 +278,9 @@ function developer(a) {
       game: advance(
         {
           ...i,
-          at:r(i.at),nextAuto:r(i.nextAuto),job:i.job?{...i.job,start:r(i.job.start),end:r(i.job.end)}:null,
+          at: r(i.at),
+          nextAuto: r(i.nextAuto),
+          job: i.job ? { ...i.job, start: r(i.job.start), end: r(i.job.end) } : null,
           boostUntil: r(i.boostUntil),
           readyAt: r(i.readyAt),
           ampUntil: r(i.ampUntil),
@@ -275,4 +293,6 @@ function developer(a) {
   }
 }
 
-function patchGame(change){modify({game:{...refreshGame(),...change}})}
+function patchGame(change) {
+  modify({ game: { ...refreshGame(), ...change } });
+}

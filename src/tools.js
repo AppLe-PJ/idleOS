@@ -104,8 +104,7 @@ function ToolTile({ id: a, open: i }) {
 function Utilities({ panel: a, open: i, close: r }) {
   const { tasks: o, note: f } = So(),
     [h, m] = k.useState(f),
-    [p, g] = k.useState(""),
-    [v, x] = k.useState();
+    [p, g] = k.useState("");
   async function b(A) {
     try {
       (await W("start_tool", { app: A }), r());
@@ -192,81 +191,5 @@ function Utilities({ panel: a, open: i, close: r }) {
         c.jsx("p", { children: p }),
       ],
     });
-  const z = a === "recycler";
-  function E(A) {
-    if (A) {
-      if (A.length > 5e3) {
-        (g("單次最多 5,000 個檔案，請選擇較小的範圍。"), x(void 0));
-        return;
-      }
-      (g(""), x(inspect(Array.from(A), z)));
-    }
-  }
-  return c.jsxs(c.Fragment, {
-    children: [
-      c.jsx("p", {
-        children:
-          "僅預覽所選範圍的名稱及大小，不讀取檔案內容、不上傳或保存清單，也不會移動或刪除檔案。",
-      }),
-      c.jsx("div", {
-        className: "shortcuts",
-        children: ["選擇檔案", "選擇資料夾"].map((A, _) =>
-          c.jsxs(
-            "label",
-            {
-              className: "soft",
-              children: [
-                A,
-                c.jsx("input", {
-                  type: "file",
-                  hidden: !0,
-                  multiple: !0,
-                  ...(_ ? { webkitdirectory: "" } : {}),
-                  onChange: (j) => {
-                    (E(j.target.files), (j.target.value = ""));
-                  },
-                }),
-              ],
-            },
-            A,
-          ),
-        ),
-      }),
-      p && c.jsx("p", { children: p }),
-      z &&
-        c.jsx("p", {
-          children:
-            "僅標記 .tmp、.temp、.part、.crdownload 或 ~$ 開頭的候選檔。可能仍在使用，並非刪除建議。",
-        }),
-      v &&
-        c.jsxs(c.Fragment, {
-          children: [
-            c.jsxs("p", {
-              children: [
-                v.items.length,
-                " 項 · ",
-                (v.total / 1048576).toFixed(2),
-                " MB · 最多顯示前 100 項",
-              ],
-            }),
-            v.items
-              .slice(0, 100)
-              .map((A, _) =>
-                c.jsxs(
-                  "div",
-                  {
-                    className: "row",
-                    children: [
-                      c.jsx("small", { children: A.group }),
-                      c.jsx("span", { className: "spacer filename", children: A.name }),
-                      c.jsxs("small", { children: [A.size.toLocaleString(), " B"] }),
-                    ],
-                  },
-                  _,
-                ),
-              ),
-          ],
-        }),
-    ],
-  });
+  return c.jsx(FilePreview, { temp: a === "recycler" });
 }

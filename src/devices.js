@@ -1,17 +1,25 @@
 const _3 = {
-    mirror:"折射鏡",capacitor: "電容",
+    mirror: "折射鏡",
+    capacitor: "電容",
     mixer: "能源分配",
     signal: "訊號",
     amplifier: "增幅器",
     synth: "合成器",
   },
-  z3 = { mirror:vo,capacitor: Zd, mixer: Ux, signal: sg, amplifier: $p, synth: vo };
+  z3 = { mirror: vo, capacitor: Zd, mixer: Ux, signal: sg, amplifier: $p, synth: vo };
 function Modules({ id: a, g: i }) {
   const { save: r } = useApp(),
     o = stats(i);
   switch (a) {
-    case "mirror":return c.jsxs("button",{className:"mirrorButton",title:"折射鏡 · 3 結晶換取最多 5,000 資料",disabled:i.crystals<3||i.data>=o.dataCap,onClick:()=>dispatch({type:"mirror"}),children:[c.jsx(vo,{size:17}),"3 → "+fmt(Math.min(5000,o.dataCap-i.data))]})
- case "capacitor":
+    case "mirror":
+      return c.jsxs("button", {
+        className: "mirrorButton",
+        title: "折射鏡 · 3 結晶換取最多 5,000 資料",
+        disabled: i.crystals < 3 || i.data >= o.dataCap,
+        onClick: () => dispatch({ type: "mirror" }),
+        children: [c.jsx(vo, { size: 17 }), "3 → " + fmt(Math.min(5000, o.dataCap - i.data))],
+      });
+    case "capacitor":
       return c.jsxs(c.Fragment, {
         children: [
           c.jsxs("div", {
@@ -32,13 +40,13 @@ function Modules({ id: a, g: i }) {
             className: "pair",
             children: [
               c.jsxs("button", {
-                title: "最多存入 "+(100+modifiers(i.tech).mass)+" 能源",
+                title: "最多存入 " + (100 + modifiers(i.tech).mass) + " 能源",
                 disabled: !online(i, 3) || !i.energy || i.charge >= o.reserve,
                 onClick: () => dispatch({ type: "charge" }),
                 children: [c.jsx(Cx, {}), "儲能"],
               }),
               c.jsxs("button", {
-                title: "最多取出 "+(100+modifiers(i.tech).mass)+" 能源",
+                title: "最多取出 " + (100 + modifiers(i.tech).mass) + " 能源",
                 disabled: !online(i, 4) || !i.charge || i.energy >= o.energyCap,
                 onClick: () => dispatch({ type: "release" }),
                 children: [c.jsx(Qd, {}), "釋放"],
@@ -104,7 +112,7 @@ function Modules({ id: a, g: i }) {
             children: [
               c.jsx(Yx, { size: 17 }),
               "產能 ×1.5 · ",
-              modifiers(i.tech).time+(i.tech.includes(9) ? 90 : 45),
+              modifiers(i.tech).time + (i.tech.includes(9) ? 90 : 45),
               " 秒",
             ],
           }),
@@ -122,10 +130,17 @@ function Modules({ id: a, g: i }) {
     case "synth":
       return c.jsxs(c.Fragment, {
         children: [
-          c.jsx("div", { className: "line between", children: (60-modifiers(i.tech).craft)+" 能源 + 30 資料" }),
+          c.jsx("div", {
+            className: "line between",
+            children: 60 - modifiers(i.tech).craft + " 能源 + 30 資料",
+          }),
           c.jsxs("button", {
             className: "cta",
-            disabled: !online(i, 6) || !online(i, 7) || i.energy < 60-modifiers(i.tech).craft || i.data < 30,
+            disabled:
+              !online(i, 6) ||
+              !online(i, 7) ||
+              i.energy < 60 - modifiers(i.tech).craft ||
+              i.data < 30,
             onClick: () => dispatch({ type: "craft" }),
             children: ["合成 ", yieldPerCraft(i), " 結晶"],
           }),

@@ -33,11 +33,34 @@ const techs = [
   units = { core: "能源核心", processor: "處理器", storage: "儲存空間" };
 function fresh(a) {
   return {
-    at:a,job:null,queue:[],
- policy:{research:false,upgrade:false,balance:false,schedule:false,night:false,autoCraft:false,autoPulse:false,helper:false},
- priority:"equal",scheduleStart:9,scheduleEnd:18,reservePct:20,
- nextAuto:a+balance.autoSeconds*1000,cycles:0,permanent:0,infinite:0,focusMinutes:0,
- skins:{},collection:{},capacityFactor:1,rareCount:0,lastAway:0,lastEffective:0,
+    at: a,
+    job: null,
+    queue: [],
+    policy: {
+      research: false,
+      upgrade: false,
+      balance: false,
+      schedule: false,
+      night: false,
+      autoCraft: false,
+      autoPulse: false,
+      helper: false,
+    },
+    priority: "equal",
+    scheduleStart: 9,
+    scheduleEnd: 18,
+    reservePct: 20,
+    nextAuto: a + balance.autoSeconds * 1000,
+    cycles: 0,
+    permanent: 0,
+    infinite: 0,
+    focusMinutes: 0,
+    skins: {},
+    collection: {},
+    capacityFactor: 1,
+    rareCount: 0,
+    lastAway: 0,
+    lastEffective: 0,
     energy: 80,
     data: 10,
     flower: -1,
@@ -70,27 +93,56 @@ const online = (a, i) => a.automatic || (a.links[i] ?? !0),
   cost = (a, i) =>
     Math.round(
       { core: 35, processor: 55, storage: 100 }[i] *
-        1.62 ** Math.min(5,a[i]-1)*Math.max(1,a[i]/6)**balance.upgradePower *
+        1.62 ** Math.min(5, a[i] - 1) *
+        Math.max(1, a[i] / 6) ** balance.upgradePower *
         (a.tech.includes(13) ? 0.8 : 1),
     ),
-maxLevel=balance.levels;
-function stats(g){
- const m=modifiers(g.tech)
- const base=2**Math.min(8,g.storage-1)*Math.max(1,g.storage/9)**balance.storagePower
- const capacity=g.capacityFactor*base*(g.tech.includes(14)?2:1)*(g.tech.includes(2)?2:1)
- const energyCap=Math.floor(500*capacity*(1+m.stock/100)),dataCap=Math.floor(200*capacity*(1+m.memory/100))
- const boost=(g.boostUntil>g.at?2:1)*(g.ampUntil>g.at?1.5:1)*(1+g.permanent+g.infinite*balance.endlessStep)
- const input=online(g,0)?(2+2*g.core)*boost*(g.flower===0?1.25:1)*(g.tech.includes(0)?1.5:1)*(1+(m.input+m.link*g.processor+m.garden*g.blooms)/100):0
- const price=(g.tech.includes(1)?1:2)/(1+m.eff/100)
- const hour=new Date(g.at).getHours()
- const low=g.policy.schedule&&m.schedule&&(hour<g.scheduleStart||hour>=g.scheduleEnd)
- const raw=!g.paused&&online(g,1)&&online(g,2)?g.processor*(g.flower===1?1.25:1)*g.mix/100*(g.tech.includes(10)?1.5:1)*boost*(g.tech.includes(3)?2:1)*(1+(m.rate+m.relay*g.core)/100)*(low?.35:1):0
- const rate=g.policy.balance&&m.balance?Math.min(raw,input*(1-g.reservePct/100)/price):raw
- const output=g.data>=dataCap?0:g.energy<1e-6?Math.min(input/price,rate):rate
- return {reserve:(g.tech.includes(7)?900:300)+m.charge,energyCap,dataCap,input,rate,price,output}
+  maxLevel = balance.levels;
+function stats(g) {
+  const m = modifiers(g.tech);
+  const base = 2 ** Math.min(8, g.storage - 1) * Math.max(1, g.storage / 9) ** balance.storagePower;
+  const capacity =
+    g.capacityFactor * base * (g.tech.includes(14) ? 2 : 1) * (g.tech.includes(2) ? 2 : 1);
+  const energyCap = Math.floor(500 * capacity * (1 + m.stock / 100)),
+    dataCap = Math.floor(200 * capacity * (1 + m.memory / 100));
+  const boost =
+    (g.boostUntil > g.at ? 2 : 1) *
+    (g.ampUntil > g.at ? 1.5 : 1) *
+    (1 + g.permanent + g.infinite * balance.endlessStep);
+  const input = online(g, 0)
+    ? (2 + 2 * g.core) *
+      boost *
+      (g.flower === 0 ? 1.25 : 1) *
+      (g.tech.includes(0) ? 1.5 : 1) *
+      (1 + (m.input + m.link * g.processor + m.garden * g.blooms) / 100)
+    : 0;
+  const price = (g.tech.includes(1) ? 1 : 2) / (1 + m.eff / 100);
+  const hour = new Date(g.at).getHours();
+  const low = g.policy.schedule && m.schedule && (hour < g.scheduleStart || hour >= g.scheduleEnd);
+  const raw =
+    !g.paused && online(g, 1) && online(g, 2)
+      ? ((g.processor * (g.flower === 1 ? 1.25 : 1) * g.mix) / 100) *
+        (g.tech.includes(10) ? 1.5 : 1) *
+        boost *
+        (g.tech.includes(3) ? 2 : 1) *
+        (1 + (m.rate + m.relay * g.core) / 100) *
+        (low ? 0.35 : 1)
+      : 0;
+  const rate =
+    g.policy.balance && m.balance ? Math.min(raw, (input * (1 - g.reservePct / 100)) / price) : raw;
+  const output = g.data >= dataCap ? 0 : g.energy < 1e-6 ? Math.min(input / price, rate) : rate;
+  return {
+    reserve: (g.tech.includes(7) ? 900 : 300) + m.charge,
+    energyCap,
+    dataCap,
+    input,
+    rate,
+    price,
+    output,
+  };
 }
-function produce(a,i,r){
- const { reserve: o, input: f, price: h, rate: m, energyCap: p, dataCap: g } = stats(a),
+function produce(a, i, r) {
+  const { reserve: o, input: f, price: h, rate: m, energyCap: p, dataCap: g } = stats(a),
     v = a.energy + f * r,
     x = Math.min(m * r, v / h, g - a.data);
   return {
@@ -105,20 +157,29 @@ function produce(a,i,r){
   };
 }
 function available(a, i) {
-  return !!techs[i]&&!a.tech.includes(i) && techs[i].deps.every((r) => a.tech.includes(r));
+  return !!techs[i] && !a.tech.includes(i) && techs[i].deps.every((r) => a.tech.includes(r));
 }
 function act(a, i) {
-  const m=modifiers(a.tech)
- switch (i.type) {
- case "mirror":return m.convert&&a.crystals>=3&&a.data<stats(a).dataCap?{...a,crystals:a.crystals-3,data:Math.min(stats(a).dataCap,a.data+5000)}:a
- case "endless":return a.tech.length===techs.length&&a.data>=infiniteCost(a)?{...a,infinite:a.infinite+1,data:a.data-infiniteCost(a)}:a
- case "queue":{
- const id=i.id
- if(!m.queue||!techs[id]||a.job?.id===id||a.tech.includes(id))return a
- if(a.queue.includes(id))return {...a,queue:a.queue.slice(0,a.queue.indexOf(id))}
- if(!techs[id].deps.every(n=>a.tech.includes(n)||a.queue.includes(n)||a.job?.id===n))return a
- return {...a,queue:[...a.queue,id]}
- }
+  const m = modifiers(a.tech);
+  switch (i.type) {
+    case "mirror":
+      return m.convert && a.crystals >= 3 && a.data < stats(a).dataCap
+        ? { ...a, crystals: a.crystals - 3, data: Math.min(stats(a).dataCap, a.data + 5000) }
+        : a;
+    case "endless":
+      return a.tech.length === techs.length && a.data >= infiniteCost(a)
+        ? { ...a, infinite: a.infinite + 1, data: a.data - infiniteCost(a) }
+        : a;
+    case "queue": {
+      const id = i.id;
+      if (!m.queue || !techs[id] || a.job?.id === id || a.tech.includes(id)) return a;
+      if (a.queue.includes(id)) return { ...a, queue: a.queue.slice(0, a.queue.indexOf(id)) };
+      if (
+        !techs[id].deps.every((n) => a.tech.includes(n) || a.queue.includes(n) || a.job?.id === n)
+      )
+        return a;
+      return { ...a, queue: [...a.queue, id] };
+    }
 
     case "tap":
       return {
@@ -126,15 +187,16 @@ function act(a, i) {
         taps: a.taps + 1,
         energy: Math.min(
           stats(a).energyCap,
-          a.energy + (a.flower === 2 ? 4 : 2) * a.core*(1+m.tap/100) * (a.tech.includes(6) ? 3 : 1),
+          a.energy +
+            (a.flower === 2 ? 4 : 2) * a.core * (1 + m.tap / 100) * (a.tech.includes(6) ? 3 : 1),
         ),
       };
     case "charge": {
-      const r = Math.min(100+m.mass, a.energy, stats(a).reserve - a.charge);
+      const r = Math.min(100 + m.mass, a.energy, stats(a).reserve - a.charge);
       return online(a, 3) && r > 0 ? { ...a, energy: a.energy - r, charge: a.charge + r } : a;
     }
     case "release": {
-      const r = Math.min(100+m.mass, a.charge, stats(a).energyCap - a.energy);
+      const r = Math.min(100 + m.mass, a.charge, stats(a).energyCap - a.energy);
       return online(a, 4) && r > 0 ? { ...a, energy: a.energy + r, charge: a.charge - r } : a;
     }
     case "amplify":
@@ -142,15 +204,19 @@ function act(a, i) {
         ? {
             ...a,
             charge: a.charge - ampCost(a),
-            ampUntil: a.at +m.time*1000+ (a.tech.includes(9) ? 9e4 : 45e3),
+            ampUntil: a.at + m.time * 1000 + (a.tech.includes(9) ? 9e4 : 45e3),
           }
         : a;
     case "craft":
-      return online(a, 6) && online(a, 7) && a.tech.includes(11) && a.data >= 30 && a.energy >= 60-m.craft
+      return online(a, 6) &&
+        online(a, 7) &&
+        a.tech.includes(11) &&
+        a.data >= 30 &&
+        a.energy >= 60 - m.craft
         ? {
             ...a,
             data: a.data - 30,
-            energy: a.energy - 60+m.craft,
+            energy: a.energy - 60 + m.craft,
             crafted: a.crafted + 1,
             crystals: a.crystals + yieldPerCraft(a),
           }
@@ -173,20 +239,26 @@ function act(a, i) {
         : a;
     case "claim": {
       if (a.signal < 0) return a;
-      const r = (a.tech.includes(16)?2:1)+m.bonus,
+      const r = (a.tech.includes(16) ? 2 : 1) + m.bonus,
         o = stats(a),
         f =
           a.signal === 0
             ? { energy: Math.min(a.energy + r * 75, o.energyCap) }
             : a.signal === 1
               ? { data: Math.min(a.data + r * 25, o.dataCap) }
-              : { crystals:a.crystals+r*(a.signal===3?8:1),rareCount:a.rareCount+Number(a.signal===3)};
+              : {
+                  crystals: a.crystals + r * (a.signal === 3 ? 8 : 1),
+                  rareCount: a.rareCount + Number(a.signal === 3),
+                };
       return f.energy === a.energy || f.data === a.data
         ? a
         : { ...a, ...f, received: a.received + 1, signal: -1, nextSignal: a.at + 9e4 };
     }
     case "pet":
-      return { ...a, bond:a.bond+m.bond+(a.flower === 4 ? 2 : 1) * (a.tech.includes(17) ? 2 : 1) };
+      return {
+        ...a,
+        bond: a.bond + m.bond + (a.flower === 4 ? 2 : 1) * (a.tech.includes(17) ? 2 : 1),
+      };
     case "pause":
       return { ...a, paused: !a.paused };
     case "upgrade": {
@@ -195,11 +267,21 @@ function act(a, i) {
         ? a
         : { ...a, energy: a.energy - r, [i.key]: a[i.key] + 1 };
     }
-case "research":{
- const t=techs[i.id]
- if(a.job||!available(a,i.id)||a.data<t.cost)return a
- const paid={...a,data:a.data-t.cost,queue:a.queue.filter(n=>n!==i.id)}
- return t.seconds?{...paid,job:{id:i.id,start:a.at,end:a.at+Math.ceil(t.seconds*1000/(1+m.science/100))}}:complete(paid,i.id)}
+    case "research": {
+      const t = techs[i.id];
+      if (a.job || !available(a, i.id) || a.data < t.cost) return a;
+      const paid = { ...a, data: a.data - t.cost, queue: a.queue.filter((n) => n !== i.id) };
+      return t.seconds
+        ? {
+            ...paid,
+            job: {
+              id: i.id,
+              start: a.at,
+              end: a.at + Math.ceil((t.seconds * 1000) / (1 + m.science / 100)),
+            },
+          }
+        : complete(paid, i.id);
+    }
     case "link":
       return routes[i.id]
         ? {
@@ -213,7 +295,11 @@ case "research":{
     case "boost":
       return !a.tech.includes(5) || a.at < a.readyAt
         ? a
-        : { ...a, boostUntil: a.at + 3e4, readyAt:a.at-m.cool*1000+ (a.tech.includes(19) ? 6e4 : 12e4) };
+        : {
+            ...a,
+            boostUntil: a.at + 3e4,
+            readyAt: a.at - m.cool * 1000 + (a.tech.includes(19) ? 6e4 : 12e4),
+          };
     case "minutes":
       return [1, 15, 25, 45].includes(i.value)
         ? { ...a, timer: { ...a.timer, end: 0, left: i.value * 60, minutes: i.value } }
@@ -245,16 +331,21 @@ function fixture(a, i) {
   };
 }
 const fmt = (a) =>
-    a>=1e9?(a/1e9).toFixed(2)+"B":a >= 1e6
-      ? (a / 1e6).toFixed(2) + "M"
-      : a >= 1e4
-        ? (a / 1e3).toFixed(1) + "k"
-        : Math.floor(a).toLocaleString("en"),
+    a >= 1e9
+      ? (a / 1e9).toFixed(2) + "B"
+      : a >= 1e6
+        ? (a / 1e6).toFixed(2) + "M"
+        : a >= 1e4
+          ? (a / 1e3).toFixed(1) + "k"
+          : Math.floor(a).toLocaleString("en"),
   mmss = (a) => [Math.floor(a / 60), a % 60].map((i) => String(i).padStart(2, "0")).join(":"),
   seedCost = (a) => 3 + 2 * Math.floor(a.blooms / 6),
-  signalNames = ["日光補給", "資料漂流瓶", "結晶雨","星潮"];
+  signalNames = ["日光補給", "資料漂流瓶", "結晶雨", "星潮"];
 function receive(a, i) {
-  return a.signal < 0 && a.at >= a.nextSignal ? { ...a, signal:a.tech.includes(110)&&i>.92?3:Math.floor(i * 3) } : a;
+  return a.signal < 0 && a.at >= a.nextSignal
+    ? { ...a, signal: a.tech.includes(110) && i > 0.92 ? 3 : Math.floor(i * 3) }
+    : a;
 }
-const yieldPerCraft = (a) => modifiers(a.tech).yield+(a.tech.includes(12) ? 2 : 1) + (a.flower === 3 ? 1 : 0),
+const yieldPerCraft = (a) =>
+    modifiers(a.tech).yield + (a.tech.includes(12) ? 2 : 1) + (a.flower === 3 ? 1 : 0),
   ampCost = (a) => (a.flower === 5 ? 30 : 60);

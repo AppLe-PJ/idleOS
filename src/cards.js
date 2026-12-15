@@ -157,7 +157,7 @@ function Upgrade({ g: a, unit: i }) {
       r > f.energyCap
         ? "請先擴充空間"
         : i === "storage"
-          ? "下級能源上限 "+fmt(stats({...a,storage:a.storage+1}).energyCap)
+          ? "下級能源上限 " + fmt(stats({ ...a, storage: a.storage + 1 }).energyCap)
           : i === "core"
             ? "基礎產能 +2/s"
             : "基礎產速 +1/s";
@@ -235,7 +235,7 @@ function Producer({ g: a, unit: i }) {
         children: [
           c.jsxs("span", { children: [o ? "資料" : "能源", " ", Math.floor((100 * h) / m), "%"] }),
           c.jsx("span", {
-            children: o ? "消耗 " + r.output * r.price + " 能源/s" : "容量 " + fmt(m),
+            children: o ? "消耗 " + +(r.output * r.price).toFixed(2) + " 能源/s" : "容量 " + fmt(m),
           }),
         ],
       }),
@@ -317,7 +317,7 @@ function Companion({ g: a }) {
   return c.jsxs(c.Fragment, {
     children: [
       c.jsxs("div", {
-        className:a.tech.includes(101)?"buddy starry":"buddy",
+        className: a.tech.includes(101) ? "buddy starry" : "buddy",
         children: [
           c.jsxs("button", {
             title: "跟小芽打招呼",
@@ -351,7 +351,7 @@ function Companion({ g: a }) {
   });
 }
 function Study({ g: a, open: i }) {
-  const r = a.job?.id??techs.findIndex((m, p) => available(a, p)),
+  const r = a.job?.id ?? techs.findIndex((m, p) => available(a, p)),
     o = techs[r],
     f = R3[r] ?? (o ? bo : Da),
     h = !a.job && o && o.cost <= a.data;
@@ -365,7 +365,11 @@ function Study({ g: a, open: i }) {
             style: {
               background:
                 "conic-gradient(var(--fill) " +
-                (a.job ? 100*(a.at-a.job.start)/(a.job.end-a.job.start) : o ? Math.min(100, (100 * a.data) / o.cost) : 100) +
+                (a.job
+                  ? (100 * (a.at - a.job.start)) / (a.job.end - a.job.start)
+                  : o
+                    ? Math.min(100, (100 * a.data) / o.cost)
+                    : 100) +
                 "%,#eeeaf8 0)",
             },
             children:
@@ -373,15 +377,19 @@ function Study({ g: a, open: i }) {
                 ? c.jsx(f, { size: 22 })
                 : look(a, "research") === 2
                   ? c.jsx(tg, { size: 22 })
-                  : look(a,"research")>=4?c.jsx(ResearchGlyph,{level:look(a,"research")}):c.jsx(xo,{size:20}),
+                  : look(a, "research") >= 4
+                    ? c.jsx(ResearchGlyph, { level: look(a, "research") })
+                    : c.jsx(xo, { size: 20 }),
           }),
           c.jsxs("div", {
             children: [
               c.jsx("b", { children: o?.name ?? "全部研究完成" }),
               c.jsx("small", {
-                children: a.job?"剩 "+Math.ceil((a.job.end-a.at)/60000)+" 分":o
-                  ? fmt(Math.min(a.data, o.cost)) + " / " + o.cost + " 資料"
-                  : "全科技已啟用",
+                children: a.job
+                  ? "剩 " + Math.ceil((a.job.end - a.at) / 60000) + " 分"
+                  : o
+                    ? fmt(Math.min(a.data, o.cost)) + " / " + o.cost + " 資料"
+                    : "全科技已啟用",
               }),
             ],
           }),

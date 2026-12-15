@@ -1,4 +1,4 @@
-import {model} from "./model.mjs";
+import { model } from "./model.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -13,7 +13,7 @@ test("immutable V0.2 backup", () => {
   );
 });
 test("resource conversion, upgrades, research and dependencies", async () => {
-const {fresh,advance,techs,act,available}=model;
+  const { fresh, advance, techs, act, available } = model;
   const start = advance(fresh(0), 15000);
   assert.equal(start.energy, 110);
   assert.equal(start.data, 25);
@@ -41,8 +41,7 @@ test("V0.2 standalone -> restored build with no network and the same storage", a
     const url = "http://localhost/IDLE.OS.html";
     let path = backup;
     await page.route("**/*", (r) => {
-      if (r.request().url() === url)
-        return r.fulfill({ path, contentType: "text/html" });
+      if (r.request().url() === url) return r.fulfill({ path, contentType: "text/html" });
       failures.push(r.request().url());
       return r.abort();
     });
@@ -70,9 +69,7 @@ test("V0.2 standalone -> restored build with no network and the same storage", a
     await page.getByText("佩戴 雛菊").waitFor();
     await page.keyboard.press("Escape");
     await page.getByTestId("core").getByText("升級").click();
-    const save = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("idle.os.v3")),
-    );
+    const save = await page.evaluate(() => JSON.parse(localStorage.getItem("idle.os.v3")));
     assert.equal(save.lab.game.core, 11);
     assert.equal(save.main.game.core, 2);
     assert.deepEqual(failures, []);

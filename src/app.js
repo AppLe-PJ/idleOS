@@ -10,7 +10,8 @@ function App() {
       (settings({ mode: b ? "full" : "desk" }), x(!1));
     };
   return c.jsxs("div", {
-    style:{zoom:a.sound.scale/100,"--zoom":a.sound.scale/100,"--tone":a.sound.hue},"data-density":a.sound.density,
+    style: { zoom: a.sound.scale / 100, "--zoom": a.sound.scale / 100, "--tone": a.sound.hue },
+    "data-density": a.sound.density,
     className:
       a.mode + (a.sound.reduced ? " reduced " : " ") + a.power + " app" + (we ? " native" : ""),
     children: [
@@ -147,7 +148,13 @@ function App() {
                   children: [c.jsx(vo, { size: 15 }), f.crystals, " 結晶"],
                 }),
                 c.jsx("span", { className: "spacer" }),
-                c.jsxs("button",{className:"tool",title:"生產調度",onClick:()=>g("control"),children:[c.jsx(Xy,{size:17}),c.jsx("span",{children:"調度"})]}),c.jsxs("button", {
+                c.jsxs("button", {
+                  className: "tool",
+                  title: "生產調度",
+                  onClick: () => g("control"),
+                  children: [c.jsx(Xy, { size: 17 }), c.jsx("span", { children: "調度" })],
+                }),
+                c.jsxs("button", {
                   className: "tool",
                   title: "連接設定",
                   onClick: () => g("links"),
