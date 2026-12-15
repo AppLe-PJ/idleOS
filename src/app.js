@@ -10,6 +10,7 @@ function App() {
       (settings({ mode: b ? "full" : "desk" }), x(!1));
     };
   return c.jsxs("div", {
+    style:{zoom:a.sound.scale/100,"--zoom":a.sound.scale/100,"--tone":a.sound.hue},"data-density":a.sound.density,
     className:
       a.mode + (a.sound.reduced ? " reduced " : " ") + a.power + " app" + (we ? " native" : ""),
     children: [

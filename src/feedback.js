@@ -1,4 +1,4 @@
-const preferences = { master: 55, effects: 65, mute: !1, quiet: !1, reduced: !1, events: !0 };
+const preferences = { scale:100,density:1,hue:211, master: 55, effects: 65, mute: !1, quiet: !1, reduced: !1, events: !0 };
 let ei = preferences,
   W2,
   jy = -1e3;

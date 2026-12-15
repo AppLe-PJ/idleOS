@@ -10,7 +10,7 @@ function Board({ edit: a, open: i, sample: r }) {
     return (Q.observe(v.current), () => Q.disconnect());
   }, []);
   const z = x >= 950 ? 16 : x >= 714 ? 12 : x >= 465 ? 8 : 4,
-    E = g ? 10 : 16,
+    E = [9,12,16][o.sound.density],
     A = "grid" + z,
     _ = p.visible.filter((Q) => unlocked(Q, h)),
     j = _.join(),
@@ -51,7 +51,7 @@ function Board({ edit: a, open: i, sample: r }) {
                   width: x,
                   cols: z,
                   compactType: null,
-                  rowHeight: g ? 56 : 53,
+                  transformScale:o.sound.scale/100,rowHeight:[47,50,54][o.sound.density],
                   margin: [E, E],
                   containerPadding: [0, 0],
                   layout: L,

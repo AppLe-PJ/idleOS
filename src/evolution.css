@@ -1,0 +1,61 @@
+.app{--tune:hsl(var(--tone) 42% 40%);--paper:hsl(var(--tone) 30% 97%);--rim:hsl(var(--tone) 30% 89%);--inset:12px;--curve:19px;min-height:calc(100dvh / var(--zoom))}
+.app[data-density="0"]{--inset:9px;--curve:16px}
+.app[data-density="2"]{--inset:15px;--curve:22px}
+.app.full{background-color:var(--paper)}
+.full main{max-width:1240px}
+.full nav{height:56px}
+.logo img{width:26px}
+.heading{height:76px}
+.app .card{border-radius:var(--curve);padding:var(--inset);box-shadow:0 2px 4px #26394706,0 7px 18px #2d3f5106;border-color:var(--rim)}
+.app .card.companion{border-color:transparent;box-shadow:none}
+.app .card.clock{border-radius:80px;padding:4px 12px}
+.app .card.signal{border-radius:50px;padding:0}
+.app .card:is(.note,.launcher,.sorter,.recycler){padding:0;border-radius:50%}
+.app .card.note{border-radius:15px}
+.app .card.pulse{border-radius:50%;padding:7px}
+.app .production{flex-direction:row-reverse;gap:8px;padding:2px 0;justify-content:space-around}
+.app .count{display:block;min-width:40%}
+.app .count strong{font-size:clamp(19px,11cqw,30px)}
+.app .count .long{font-size:21px}
+.app .count .rate{font-size:12px}
+.app .production .artButton{width:49%;min-height:0;height:100%;max-height:74px}
+.app .machine{max-width:100%;height:100%}
+.app .power{width:18px;height:18px;bottom:0}
+.app .production~.track{display:block;margin:2px 0 8px;height:6px;mask-image:repeating-linear-gradient(to right,black 0 4px,transparent 4px 6px)}
+.app .card .cta{height:28px;box-shadow:inset 0 -2px 2px #2136540a,inset 0 1px #ffffffbf;border:1px solid #20385308}
+.app .card:is(.storage,.research,.pulse) .cta{height:23px}
+.app .card .handle{height:20px}
+.app .card .handle h2{font-size:13px}
+.app .handle .more button{padding:3px 6px}
+.app .handle .more svg{width:17px}
+.app .handle .badge{display:grid;background:transparent;width:16px;height:16px}
+.app .badge svg{width:16px;height:16px}
+.app .buddy{padding:0 0 5px;gap:0}
+.app .sprout{height:84%;max-height:76px}
+.app .buddy>div{padding:4px 10px}
+.app .companion form{height:28px}
+.app form button{width:22px;height:22px}
+.app .editing .card .handle{height:100%}
+.app .micro svg{height:19px;width:19px}
+.app .goal{padding:10px 15px;margin-top:14px}
+.app .mixer input{appearance:none;border-radius:10px;height:8px;background:repeating-linear-gradient(90deg,#9aaabc 0 1px,transparent 1px 7px),#e2e8ee;margin:3px 0 7px}
+.mixer input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:white;border:4px solid var(--tune);box-shadow:0 2px 4px #13263833}
+.seg{padding:4px;background:#f2f4f7;display:flex;border-radius:12px;gap:2px;flex-wrap:wrap}
+.seg button{flex:1;font-size:12px}
+.seg button[aria-pressed=true]{background:white;color:var(--tune);box-shadow:0 1px 4px #21304420}
+.app .stack>.engineArt{max-height:45px}
+.app .clockface>div{font-size:18px}
+.app .clockface small{font-size:10px}
+.app .researchDial{width:33px;height:33px}
+.app .researchDial svg{width:26px;height:26px;padding:4px}
+.app .mixer .between:before{content:"";width:8px;height:8px;border-radius:50%;background:#64c9a6;box-shadow:0 0 0 3px #e9f9f0}
+.app .mixer .between span{flex:1}
+@container (max-width:180px){.app .handle .badge{display:none}.app .card .handle{gap:3px}.app .production{gap:2px}.app .count .rate{font-size:10px}}
+@container (min-height:113px){.app .companion form{display:flex}}
+.app nav .active{background:color-mix(in srgb,var(--tune) 10%,white);color:var(--tune)}
+.app input[type=range]{accent-color:var(--tune)}
+.app dialog{max-height:calc(92dvh / var(--zoom));max-width:calc(96vw / var(--zoom))}
+.app nav,.app .heading{container-type:inline-size}
+@container (max-width:905px){.navlinks span,.mode span,.stage span{display:none}.navlinks button{padding:0 8px}}
+@container (max-width:650px){.heading .tool span,.full .logo{display:none}.navlinks button{padding:2px}.heading .tool{padding:0 6px}}
+@container (max-width:365px){.heading h1{display:none}.full .navlinks{margin-left:0}.heading .tool{padding:0 4px}.heading .gems{font-size:11px}}

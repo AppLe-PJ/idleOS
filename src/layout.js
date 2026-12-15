@@ -1,8 +1,8 @@
 function place(a, i = [], r) {
   const o = {
-      core: [4, 4, 3, 3],
-      processor: [4, 4, 3, 3],
-      companion: [4, 4, 2, 2],
+      core: [4, 3, 3, 3],
+      processor: [4, 3, 3, 3],
+      companion: [4, 3, 2, 2],
       clock: [4, 1],
       signal: [2, 1],
       note: [1, 1],

@@ -112,6 +112,7 @@ function Panels({ panel: a, close: i, open: r }) {
           a === "settings" &&
             c.jsxs(c.Fragment, {
               children: [
+                c.jsx(DisplaySettings,{prefs:f.sound}),
                 c.jsx("p", { children: "音效與動態" }),
                 ["master", "effects"].map((v, x) =>
                   c.jsxs(
