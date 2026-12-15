@@ -1,20 +1,29 @@
-> **V0.3.2 · Living Widgets**　[下載六款 Widget 試玩 ZIP](releases/0.3.2-preview/IDLE.OS-V0.3.2-Preview.zip) · [操作說明與畫面](releases/0.3.2-preview/)
->
-> 此分支保留以下 V0.3.1 完整版。新原型單獨開啟，不讀寫正式存檔。
+# IDLE.OS 0.3.2 · Living Widgets
 
-# IDLE.OS 0.3.1 · 幾何外觀
+[遊戲與美術檢閱 ZIP](releases/0.3.2/IDLE.OS-0.3.2-HTML.zip) · [Windows x64 ZIP](releases/0.3.2/IDLE.OS-0.3.2-Windows-x64.zip) · [QA 報告](releases/0.3.2/QA.md) · [更新紀錄](CHANGELOG.md) · [數值與模擬](BALANCE.md)
 
-在桌面上養成一套會發電、運算與研究的系統。先讓處理器累積 25 份資料，研究「高效發電」，再從「科技樹」搜尋「排程佇列」。想先認識小芽，可以點它聊天，或研究「結晶合成」培育花園。
+下載 ZIP 並解壓縮。開啟 **IDLE.OS.html** 遊玩，或開啟 **IDLE.OS-Art.html** 試用獨立的美術檢閱頁。GitHub Raw 可能只會顯示原始碼。若要接續舊 HTML 進度，請先看下方「存檔與相容性」。
 
-[獨立 HTML](releases/IDLE.OS-V0.3.1.html) · [Windows x64](releases/IDLE.OS-0.3.1-Windows-x64.zip) · [更新與限制](CHANGELOG.md) · [數值與模擬](BALANCE.md)
+![工作台與小芽](releases/0.3.2/Living.png)
 
-![測試存檔中展示 19 個元件](releases/Geometry.png)
+在桌面上養成一套會發電、運算與研究的系統。等處理器累積 25 份資料，研究「高效發電」，再從科技樹搜尋「排程佇列」。點小芽就能聊天，想培育花園可先研究「結晶合成」。
 
-## 比較外觀
+## 外觀與佈局
 
-在「偏好設定 → 設備外觀」或「圖鑑 → 設備圖鑑」切換幾何與經典。共用同一份存檔、設備等級、收藏與固定外觀，切換不會觸發重構。幾何版預設啟用，圖鑑可預覽五種設備的六個階段。圖鑑中的鎖定圖形只能預覽。
+- 「生活」是新版預設。將游標移到元件的「···」，或開啟「圖鑑 → 設備圖鑑」。選擇元件與階段後按「套用外觀」。尚未收藏的階段只供預覽，面板會提示解鎖條件。選「跟隨最高階」可恢復自動進化。
+- 等級、研究數及小芽成長值沿用原有門檻。每個元件都有自己的外觀選擇。系統重構會保留已收藏的階段。沒有獨立等級的元件沿用下表的解鎖來源。
+- 「偏好設定」可選擇三種動態強度、四個主題與五段縮放。舊「幾何」和「經典」可隨時切回。生活模式分開記錄網格位置，保留舊排列。兩者共用原 19 個元件的顯示清單。另有時鐘、自動化及系統重構，可從生活模式的元件庫加入。
+- 檢閱頁提供 22 種元件。選擇單一元件可並列六階，點下方標題可返回總覽。頁內操作共用一份記憶體遊戲狀態，重整即重置，網頁無原生權限。
 
-[經典版對照](releases/Classic.png) · [六階幾何圖鑑](releases/GeometryCatalog.png) · [HTML 壓縮檔](releases/IDLE.OS-0.3.1-HTML.zip)
+| 解鎖來源 | 共用該來源的元件 |
+| --- | --- |
+| 能源核心 | 電容、增幅器、脈衝 |
+| 處理器 | 能源分配、系統監控 |
+| 儲存空間 | 合成器、檔案分類、暫存分析、折射鏡 |
+| 研究室 | 訊號、快速啟動、自動化、系統重構 |
+| 小芽 | 時鐘、番茄鐘、待辦、快速筆記 |
+
+[六階小芽](releases/0.3.2/Sprout.png) · [六款原型](releases/0.3.2-preview/) · [幾何版](releases/Geometry.png) · [經典版](releases/Classic.png)
 
 完成全部研究後，可在「生產調度」開啟「溢出轉換」。資料滿倉後使用即時發電處理額外資料，不扣已存資料。每 21,600 份換一顆結晶。預設關閉，停用後保留本輪進度。詢問小芽「回收」可查看進度。
 
@@ -24,7 +33,7 @@
 - Windows 11 x64 請解壓縮整個 ZIP，保留同層的 WebView2Loader.dll，啟動 idle-os.exe。需要 Microsoft Edge WebView2 Evergreen Runtime。這是從 Linux 交叉編譯的未簽章測試版，尚未在 Windows 真機驗證。無須以系統管理員執行。
 - 「偏好設定」→「開發者模式」→「進入測試存檔」可以展示全部 19 個元件，或模擬 1 小時、1 天、7 天、30 天。模擬會重設測試遊戲的進度，正式進度獨立。介面與音量偏好共用。
 - 「編輯佈局」可拖曳、縮放與隱藏元件。從「元件庫」加回。桌面模式與管理模式分別記憶佈局。原生版也會記憶視窗位置。偏好設定可儲存一組佈局與效能模式。
-- 研究後到「生產調度」開啟需要的自動化。離線排程須另外解鎖及開啟。圖鑑可固定已取得的外觀，再點選一次恢復自動進化。
+- 研究後到「生產調度」開啟需要的自動化。離線排程須另外解鎖及開啟。
 - 重構需二次確認，會清除本輪資源、等級、研究與自動化，詳見數值文件。請先在測試存檔體驗。
 
 ## 建置
@@ -36,7 +45,7 @@ npm ci
 npm run build
 ```
 
-網頁輸出為 dist/IDLE.OS.html。若 Windows 已裝 Python，可執行以下命令，開啟 http://127.0.0.1:8000/IDLE.OS.html 。固定主機名與連接埠，讓瀏覽器找到同一份存檔。
+網頁輸出為 dist/IDLE.OS.html 與 dist/IDLE.OS-Art.html。若 Windows 已裝 Python，可執行以下命令，開啟 http://127.0.0.1:8000/IDLE.OS.html 。固定主機名與連接埠，讓瀏覽器找到同一份存檔。
 
 ```powershell
 py -m http.server 8000 --bind 127.0.0.1 --directory dist
@@ -71,12 +80,13 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 
 | 目錄或模組 | 職責 |
 | --- | --- |
+| src/full/ | 生活模式的六款原型整合、擴充元件、收藏與獨立檢閱入口 |
 | src/engine.js、balance.js、research.js、automation.js | 資源、科技、調度、時間推進與模擬 |
 | src/growth.js、geometry.jsx、geometry.css、chassis.jsx、feedback.js、companion.js | 進化、外觀、音效與小芽 |
 | src/tree.jsx、control.jsx、board.js、flow.js、display.jsx | 研究、調度、工作台、連線與顯示偏好 |
 | src/save.js、store.js、window.js、monitor.js、preview.jsx | 存檔、視窗、監控與檔案預覽 |
 | src-tauri/src | Rust 命令、唯讀分析、CPU 與 RAM 採樣、SQLite |
-| scripts/build.mjs、src/order.json | 依序合併共用作用域的 JS 與轉譯後的 JSX，產出兩種前端 |
+| scripts/build.mjs、src/order.json | 依序合併共用作用域的 JS 與轉譯後的 JSX，產出遊戲、檢閱頁和桌面資產 |
 
 ## 復原來源
 
