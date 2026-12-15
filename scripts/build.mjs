@@ -4,9 +4,9 @@ import { parse } from "acorn";
 const read = (name) => readFileSync("src/" + name, "utf8");
 const js = JSON.parse(read("order.json"))
   .map((name) =>
-    name.endsWith(".jsx")
+    name.endsWith(".jsx") || name.endsWith(".tsx")
       ? transformSync(read(name), {
-          loader: "jsx",
+          loader: name.endsWith(".tsx") ? "tsx" : "jsx",
           jsxFactory: "k.createElement",
           jsxFragment: "k.Fragment",
         }).code
@@ -20,6 +20,7 @@ const styles = [
   "geometry.css",
   "living/living.css",
   "full/surfaces.css",
+  "desktop/desktop.css",
 ]
   .map(read)
   .join("\n");

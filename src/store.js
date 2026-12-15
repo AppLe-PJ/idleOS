@@ -72,16 +72,18 @@ function refreshGame() {
   return r;
 }
 function Jp() {
+  if (typeof isHost!=="undefined"&&isHost)return;
   (clearInterval(qy),
     (qy = window.setInterval(refreshGame, { normal: 1e3, eco: 3e3, gaming: 5e3 }[_e.save.power])));
 }
 async function initApp(a) {
+  if(isHost)a.mode="full";
   (configureAudio(a.sound),
     document.addEventListener("click", clicks),
     (_e = { save: a, lab: !1, error: !1, notice: "" }),
     refreshGame(),
     Jp(),
-    setInterval(saveNow, 15e3),
+    !isHost&&setInterval(saveNow, 15e3),
     window.addEventListener("pagehide", saveNow),
     document.addEventListener("visibilitychange", () => {
       (refreshGame(), saveNow());
@@ -90,8 +92,10 @@ async function initApp(a) {
     await displayWindow(a.mode, a.pin && a.power !== "gaming").catch(() =>
       toast("無法還原視窗位置"),
     ));
+ if(isHost)startHost();
 }
 function settings(a) {
+ if(isHost&&a.mode)a={...a,mode:"full"};
   const i = { ..._e.save, ...a };
   (Ca({ save: i }),
     Jp(),
@@ -99,6 +103,7 @@ function settings(a) {
     saveNow());
 }
 function dispatch(a) {
+ if(typeof tileId!=="undefined"&&tileId)return requestTile({kind:"action",action:a});
   const i = refreshGame(),
     r = act(i, a);
   if (i === r) {
@@ -174,6 +179,7 @@ function dispatch(a) {
   modify({ game: r });
 }
 function preference(a) {
+ if(typeof tileId!=="undefined"&&tileId)return requestTile({kind:"events",on:a.events});
   const i = { ..._e.save.sound, ...a };
   (configureAudio(i), Ca({ save: { ..._e.save, sound: i } }), saveNow());
 }

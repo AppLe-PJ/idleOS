@@ -33,5 +33,6 @@
   "full/widgets.jsx",
   "full/surfaces.jsx",
   "full/wardrobe.jsx",
+  "desktop/runtime.tsx",
   "app.js"
 ]

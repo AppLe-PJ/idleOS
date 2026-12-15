@@ -31,7 +31,9 @@ async function loadSave() {
     : (localStorage.getItem(saveKey) ??
       localStorage.getItem("idle.os.v2") ??
       localStorage.getItem("idle.os.v1"));
-  return a
+  if(a&&!native&&!JSON.parse(a).desktopVersion&&localStorage.getItem("idle.os.before-desktop")===null)
+    localStorage.setItem("idle.os.before-desktop",a);
+  const result= a
     ? migrate(a)
     : {
         version: 3,
@@ -42,6 +44,7 @@ async function loadSave() {
         pin: !0,
         sound: preferences,
       };
+  return {...result,desktopVersion:1};
 }
 function migrate(a) {
   const i = JSON.parse(a);
@@ -86,7 +89,7 @@ function migrate(a) {
 }
 let ky = Promise.resolve();
 function persist(a) {
-  if (artOnly) return Promise.resolve();
+  if (artOnly || tileId) return Promise.resolve();
   const i = JSON.stringify(a);
   if (!native)
     try {

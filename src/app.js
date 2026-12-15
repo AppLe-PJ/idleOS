@@ -2,13 +2,16 @@ function App() {
   const { save: a, error: i, lab: r, notice: o } = useApp(),
     f = r ? a.lab.game : a.main.game,
     h = stage(f),
-    m = useMonitor(a.power),
+    m = _e.metrics??sd,
     [p, g] = k.useState(null),
     [v, x] = k.useState(!1),
     b = a.mode === "desk",
     z = () => {
+      if(isHost)return g("desktop");
       (settings({ mode: b ? "full" : "desk" }), x(!1));
     };
+  const request=_e.request;
+  k.useEffect(()=>{if(request){g(request.panel);Ca({request:null})}},[request]);
   return c.jsxs("div", {
     style: {
       zoom: a.sound.scale / 100,
@@ -253,10 +256,11 @@ function App() {
 const Rp = J2.createRoot(document.getElementById("root"));
 const artOnly = false;
 if (artOnly) launchArt(Rp);
+else if(tileId)startTile(Rp);
 else
   loadSave()
     .then(initApp)
-    .then(() => Rp.render(c.jsx(App, {})))
+    .then(() => Rp.render(c.jsx(isHost?NativeHost:App, {})))
     .catch(() => {
       (we?.show(),
         Rp.render(
@@ -268,7 +272,7 @@ else
                 children: "重試",
               }),
               c.jsx("button", {
-                onClick: () => we?.destroy(),
+                onClick: () => we&&W("finish"),
                 children: "關閉",
               }),
             ],

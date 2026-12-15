@@ -40,7 +40,7 @@ function fg() {
       i.preventDefault();
       const r = i.currentTarget.elements.namedItem("task"),
         o = r.value.trim();
-      o && a.length < 100 && (saveTools({ tasks: [...a, { text: o, done: !1 }] }), (r.value = ""));
+      o && a.length < 100 && (tileId?requestTile({kind:"task",add:o}):saveTools({ tasks: [...a, { text: o, done: !1 }] }), (r.value = ""));
     },
     children: [
       c.jsx("input", {
@@ -62,7 +62,7 @@ function dg({ index: a }) {
     role: "checkbox",
     "aria-checked": r.done,
     onClick: () =>
-      saveTools({
+      tileId?requestTile({kind:"task",index:a,text:r.text}):saveTools({
         tasks: i.map((o, f) => (f === a ? { ...o, done: !o.done } : o)),
       }),
     children: [

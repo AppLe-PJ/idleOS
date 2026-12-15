@@ -67,22 +67,11 @@ test("packaged desktop entry uses only local assets and handles native responses
     await page.getByText("系統磁碟可用 1.0 / 4.0").waitFor();
     await page.keyboard.press("Escape");
     await page.getByTitle("桌面模式").click();
-    await page.setViewportSize({ width: 368, height: 614 });
-    await page.locator(".desk .ex-companion").waitFor();
-    await page.getByTitle("跟小芽打招呼").click();
-    await page.locator(".desk .sprout.happy").waitFor();
-    await page.getByTitle("回到工作台").click();
-    await page.setViewportSize({ width: 1200, height: 830 });
-    await page.locator(".full .ex-clock").waitFor();
-    await page.waitForFunction(
-      () => window.calls.filter((c) => c === "plugin:window|set_size").length >= 3,
-    );
+    await page.getByRole("button",{name:"並行",exact:true}).click()
+    await page.waitForFunction(()=>window.calls.includes("sync_windows"))
     const calls = await page.evaluate(() => window.calls);
     assert(calls.includes("read_state") && calls.includes("plugin:window|show"));
-    assert(
-      calls.includes("plugin:window|set_always_on_top") &&
-        calls.filter((c) => c === "plugin:window|set_size").length >= 3,
-    );
+    assert(calls.includes("plugin:window|set_always_on_top")&&calls.includes("plugin:window|set_size"));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

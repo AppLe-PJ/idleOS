@@ -1,10 +1,12 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 mod analysis;
 mod monitor;
+#[cfg(windows)]
+mod shell;
 mod storage;
 #[cfg(windows)]
 mod desktop {
-    use super::{analysis, monitor, storage};
+    use super::{analysis, monitor, shell, storage};
     use std::{
         ffi::OsString, os::windows::ffi::OsStringExt, path::PathBuf, process::Command, sync::Mutex,
     };
@@ -12,12 +14,18 @@ mod desktop {
     type Db = Mutex<rusqlite::Connection>;
     type Cpu = Mutex<Option<monitor::Times>>;
     #[tauri::command]
-    fn read_state(db: State<Db>) -> Result<Option<String>, String> {
+    fn read_state(window: tauri::WebviewWindow, db: State<Db>) -> Result<Option<String>, String> {
+        shell::owner(&window)?;
         let db = db.lock().map_err(|_| "busy")?;
         storage::load(&db).map_err(|e| e.to_string())
     }
     #[tauri::command]
-    fn write_state(db: State<Db>, state: String) -> Result<(), String> {
+    fn write_state(
+        window: tauri::WebviewWindow,
+        db: State<Db>,
+        state: String,
+    ) -> Result<(), String> {
+        shell::owner(&window)?;
         if state.len() > 1_048_576
             || !serde_json::from_str::<serde_json::Value>(&state).is_ok_and(|v| {
                 v["version"] == 3 && v["main"]["game"].is_object() && v["lab"]["game"].is_object()
@@ -29,7 +37,11 @@ mod desktop {
         storage::save(&db, &state).map_err(|e| e.to_string())
     }
     #[tauri::command]
-    fn metrics(previous: State<Cpu>) -> Result<serde_json::Value, String> {
+    fn metrics(
+        window: tauri::WebviewWindow,
+        previous: State<Cpu>,
+    ) -> Result<serde_json::Value, String> {
+        shell::owner(&window)?;
         let mut last = previous.lock().map_err(|_| "busy")?;
         let (now, ram) = monitor::read();
         let cpu = last.zip(now).and_then(|(a, b)| monitor::usage(a, b));
@@ -52,7 +64,8 @@ mod desktop {
         Ok(path)
     }
     #[tauri::command]
-    fn start_tool(app: &str) -> Result<(), String> {
+    fn start_tool(window: tauri::WebviewWindow, app: &str) -> Result<(), String> {
+        shell::owner(&window)?;
         let name = match app {
             "calc" => "calc.exe",
             "notepad" => "notepad.exe",
@@ -67,7 +80,8 @@ mod desktop {
             .map_err(|e| e.to_string())
     }
     #[tauri::command]
-    fn disk_space() -> Result<(u64, u64), String> {
+    fn disk_space(window: tauri::WebviewWindow) -> Result<(u64, u64), String> {
+        shell::owner(&window)?;
         let path = system_dir()?;
         let (mut free, mut total) = (0, 0);
         // SAFETY: NUL-terminated path, two live outputs and optional third output omitted.
@@ -86,9 +100,11 @@ mod desktop {
     }
     #[tauri::command]
     async fn preview_files(
+        window: tauri::WebviewWindow,
         app: tauri::AppHandle,
         scope: String,
     ) -> Result<analysis::Preview, String> {
+        shell::owner(&window)?;
         let root = match scope.as_str() {
             "desktop" => app.path().desktop_dir(),
             "downloads" => app.path().download_dir(),
@@ -103,19 +119,21 @@ mod desktop {
     pub fn run() {
         tauri::Builder::default()
             .plugin(tauri_plugin_single_instance::init(|app, _, _| {
-                if let Some(w) = app.get_webview_window("main") {
-                    let _ = w.unminimize();
-                    let _ = w.set_focus();
-                }
+                shell::dashboard(app);
             }))
+            .on_window_event(shell::close)
             .setup(|app| {
                 let dir = app.path().app_local_data_dir()?;
                 std::fs::create_dir_all(&dir)?;
                 app.manage(Mutex::new(storage::open(&dir.join("idle.sqlite3"))?));
                 app.manage(Mutex::new(monitor::read().0));
+                shell::install(app)?;
                 Ok(())
             })
             .invoke_handler(tauri::generate_handler![
+                shell::sync_windows,
+                shell::widget_input,
+                shell::finish,
                 read_state,
                 write_state,
                 metrics,

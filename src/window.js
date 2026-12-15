@@ -77,11 +77,6 @@ async function watchWindow(a) {
         jd().catch(() => {});
       }, 300)));
   };
-  (await we.onMoved(i),
-    await we.onResized(i),
-    await we.onCloseRequested(async (r) => {
-      (r.preventDefault(),
-        await jd().catch(() => {}),
-        ((await a()) || confirm("無法存檔，仍要關閉嗎？")) && (await we.destroy()));
-    }));
+  await we.onMoved(i);
+  await we.onResized(i);
 }

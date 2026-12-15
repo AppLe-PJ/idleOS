@@ -7,6 +7,8 @@ pub fn open(path: &Path) -> rusqlite::Result<Connection> {
 }
 fn prepare(db: &Connection) -> rusqlite::Result<()> {
     db.execute_batch("CREATE TABLE IF NOT EXISTS saves(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS before_desktop(id INTEGER PRIMARY KEY CHECK(id=1),state TEXT NOT NULL);
+ INSERT OR IGNORE INTO before_desktop SELECT 1,state FROM saves WHERE id=1 AND json_valid(state) AND json_extract(state,'$.desktopVersion') IS NULL;
  CREATE TABLE IF NOT EXISTS legacy(id INTEGER PRIMARY KEY,state TEXT NOT NULL);
  INSERT OR IGNORE INTO legacy SELECT json_extract(state,'$.version'),state FROM saves WHERE json_valid(state) AND json_extract(state,'$.version') IN (1,2);")
 }
@@ -33,4 +35,20 @@ fn upgrade() {
             .unwrap(),
         2
     )
+}
+
+#[test]
+fn snapshot_precedes_migration() {
+    let db = open(Path::new(":memory:")).unwrap();
+    let old = r#"{"version":3,"main":{"name":"小芽"},"lab":{}}"#;
+    save(&db, old).unwrap();
+    prepare(&db).unwrap();
+    save(&db, r#"{"version":3,"desktopVersion":1}"#).unwrap();
+    prepare(&db).unwrap();
+    assert_eq!(
+        db.query_row("SELECT state FROM before_desktop", [], |r| r
+            .get::<_, String>(0))
+            .unwrap(),
+        old
+    );
 }

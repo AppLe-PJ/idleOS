@@ -1,5 +1,6 @@
 const Tp = {
   ...ds,
+  desktop:"桌面元件",
   skins: "外觀收藏",
   reconstruction: "系統重構",
   control: "生產調度",
@@ -42,6 +43,7 @@ function Panels({ panel: a, close: i, open: r }) {
               }),
             ],
           }),
+          isHost&&a==="desktop"&&c.jsx(DesktopPanel,{g:m}),
           a in ds && c.jsx(Utilities, { panel: a, open: r, close: i }),
           a === "library" &&
             c.jsxs(c.Fragment, {
@@ -252,7 +254,7 @@ function Panels({ panel: a, close: i, open: r }) {
                 }),
                 c.jsxs("p", {
                   children: [
-                    "IDLE.OS v0.3.2 · ",
+                    "IDLE.OS v0.4.0 · ",
                     native ? "Windows" : "網頁版不支援系統取樣與視窗置頂",
                   ],
                 }),
