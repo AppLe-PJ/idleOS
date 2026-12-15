@@ -101,7 +101,7 @@ function dispatch(a) {
               ? "資料 +" + fmt(r.data - i.data)
               : "結晶 +" + (r.crystals - i.crystals)),
       )),
-    a.type === "plant" && feedback("unlock", "companion", "開花！"),
+    a.type==="mirror"&&feedback("gain","mirror","+"+fmt(r.data-i.data)),a.type === "plant" && feedback("unlock", "companion", "開花！"),
     a.type === "tap" &&
       feedback(
         "gain",
@@ -156,7 +156,7 @@ function preview(a, i, r) {
   const o = refreshGame(),
     f = r ?? steps[a][i],
     h = {
-      ...o,
+      ...o,skins:{...o.skins,[a]:0},
       ...(a === "companion"
         ? { bond: f }
         : a === "research"
@@ -176,7 +176,7 @@ function preview(a, i, r) {
       (_e.save.lab.boards[_e.save.mode].visible.includes(a) || toggle(a),
       setTimeout(() => feedback("evolve", a, "MK." + marks[i]), 120)));
 }
-const Xd = { monitor: 0, pulse: 5, amplifier: 8, synth: 11 };
+const Xd = { mirror:111,monitor: 0, pulse: 5, amplifier: 8, synth: 11 };
 function unlocked(a, i) {
   const r = Xd[a];
   return r === void 0 || i.tech.includes(r);
@@ -231,7 +231,7 @@ function developer(a) {
             "pulse",
             "monitor",
             "sorter",
-            "recycler",
+            "recycler","mirror",
           ],
           layouts: {},
         },

@@ -10,7 +10,7 @@
   "vendor/icons.js",
   "tools.js",
   "devices.js",
-  "machines.js",
+  "chassis.jsx","machines.js",
   "companion.js",
   "monitor.js",
   "art.js",

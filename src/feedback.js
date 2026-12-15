@@ -30,7 +30,15 @@ function playCue(a) {
         const m = i.createOscillator(),
           p = i.createGain(),
           g = i.currentTime + h * (r ? 0.04 : 0.08);
-        ((m.frequency.value = f),
+        m.frequency.setValueAtTime(f*1.012,g)
+ m.frequency.exponentialRampToValueAtTime(f,g+.03)
+ if(!r){
+ const body=i.createOscillator(),level=i.createGain()
+ body.frequency.value=f*.501
+ level.gain.value=.42
+ body.connect(level).connect(p);body.start(g);body.stop(g+o+.01)
+ }
+ (
           p.gain.setValueAtTime(0, g),
           p.gain.linearRampToValueAtTime(
             ((ei.master * ei.effects) / 1e4) * (r ? 0.1 : 0.155),
@@ -47,7 +55,16 @@ function playCue(a) {
 function feedback(a, i, r) {
   if ((playCue(a), !i)) return;
   const o = document.querySelector('[data-testid="' + i + '"]');
-  if (
+  if(o&&a==="evolve"&&!ei.reduced&&!o.closest(".gaming,.eco")&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+   for(let k=0;k<12;k++){
+    const el=document.createElement("i"),angle=k*Math.PI/6
+    el.className="spark";o.append(el)
+    const far="translate("+Math.cos(angle)*72+"px,"+Math.sin(angle)*63+"px)"
+    const anim=el.animate([{transform:"scale(0)"},{transform:far,opacity:1,offset:.4},{transform:"scale(.1)",opacity:0}],{duration:950,delay:k*14})
+    anim.onfinish=anim.oncancel=()=>el.remove()
+   }
+  }
+ if (
     o &&
     (o.classList.remove("flash", "rebuild"),
     o.offsetWidth,

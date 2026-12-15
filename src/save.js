@@ -16,7 +16,7 @@ const widgetIds = [
     "amplifier",
     "synth",
     "monitor",
-    "pulse",
+    "pulse","mirror",
   ],
   defaults = () => ({
     full: { visible: widgetIds.slice(0, 12), layouts: {} },

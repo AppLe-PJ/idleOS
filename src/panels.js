@@ -46,7 +46,7 @@ function Panels({ panel: a, close: i, open: r }) {
                     "上的元件。隱藏後仍會持續生產。",
                   ],
                 }),
-                widgetIds.map((v) =>
+                widgetIds.filter(id=>id!=="mirror"||unlocked(id,m)).map((v) =>
                   c.jsxs(
                     "div",
                     {
@@ -252,7 +252,7 @@ function Panels({ panel: a, close: i, open: r }) {
                         onClick: () => {
                           (developer("show"), i());
                         },
-                        children: "展示全部 18 個元件 · 重設測試進度",
+                        children: "展示全部 19 個元件 · 重設測試進度",
                       }),
                       c.jsx(Simulation,{}),["core", "processor", "storage"].map((v) =>
                         c.jsxs(

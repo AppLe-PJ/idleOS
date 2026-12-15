@@ -93,9 +93,7 @@ function EngineArt({ level: a }) {
           m,
         ),
       ),
-    ],
-  });
-}
+c.jsx(Chassis,{kind:"storage",level:a})],});}
 function Sprout({ mood: a, level: i = 1 }) {
   return c.jsxs("svg", {
     className: "sprout " + a,
@@ -247,6 +245,4 @@ function Sprout({ mood: a, level: i = 1 }) {
       }),
       c.jsx("circle", { cx: "157", cy: "39", r: "3", fill: "#86dbb6" }),
       c.jsx("circle", { cx: "45", cy: "95", r: "2", fill: "#9fccf9" }),
-    ],
-  });
-}
+c.jsx(Chassis,{kind:"companion",level:i})],});}

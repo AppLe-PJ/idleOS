@@ -75,3 +75,22 @@
 .modal-control .switch{display:flex;align-items:center}
 .modal-control button.row,.modal-control .row small{white-space:normal}
 .treeBar button{padding:7px 10px}
+.modal-journal{width:min(620px,94vw)}
+.panel .catalog{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.catalog b{grid-column:2/-1}
+.catalog button{display:grid;justify-items:center;gap:2px;padding:7px 0;border-radius:10px;font-size:12px;min-width:0}
+.catalog button[aria-pressed=true]{outline:1.5px solid var(--tune)}
+.catalog button small{white-space:nowrap}
+.prisms{transform-origin:0 0;animation:spin 28s linear infinite}
+.fin{animation:pulse 2.5s infinite alternate}
+.spark{position:absolute;left:50%;top:50%;width:5px;height:5px;border-radius:50%;background:var(--fill,#6bcbb5);pointer-events:none;z-index:5}
+.starry button:before{content:"";position:absolute;width:3px;height:3px;left:50%;top:50%;border-radius:50%;box-shadow:46px 4px #789bff,-39px 17px #61c69e,29px -33px #f3b15a,-24px -30px #ad8cff;animation:spin 12s linear infinite}
+.researchDial:is(.phase4,.phase5,.phase6):before{content:"";position:absolute;inset:-3px;border:2px dashed #9e86db;border-radius:30%;animation:spin 11s linear infinite}
+.researchDial.phase5:before{border-style:double;inset:-1px;border-radius:5px;animation-duration:6s}
+.researchDial.phase6:before{border-radius:50%;border:3px dotted #9575ce;inset:-5px;animation-direction:reverse}
+.researchDial.phase6:after{content:"";position:absolute;inset:6px -10px;border:1px solid #9470cf;border-radius:50%;animation:spin 4s linear infinite}
+.app:is(.gaming,.eco) :is(.fin,.prisms,.starry button:before,.researchDial:before,.researchDial:after){animation:none}
+@media(max-width:550px){.catalog b{grid-column:1/-1}.panel .catalog{grid-template-columns:repeat(3,1fr)}}
+.app .card.mirror{border-radius:48px;padding:0}
+.app:not(:has(.editing)) .card.mirror .handle{display:none}
+.mirrorButton{flex:1;background:#edeafa;color:#6351a1;font-size:11px;border-radius:inherit}

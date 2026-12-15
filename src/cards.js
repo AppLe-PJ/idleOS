@@ -50,7 +50,7 @@ function Card({ id: a, g: i, edit: r, open: o, sample: f }) {
             c.jsxs("span", { className: "lv", children: [i.tech.length, " / ", techs.length] }),
           c.jsx("span", { className: "spacer" }),
           devices.includes(a) &&
-            c.jsxs("small", { className: "mk", children: ["MK.", marks[tier(i, a) - 1]] }),
+            c.jsxs("small", { className: "mk", children: ["MK.", marks[look(i, a) - 1]] }),
           r
             ? c.jsxs(c.Fragment, {
                 children: [
@@ -214,7 +214,7 @@ function Producer({ g: a, unit: i }) {
             children: o
               ? c.jsxs(c.Fragment, {
                   children: [
-                    c.jsx(Chip, { level: tier(a, i) }),
+                    c.jsx(Chip, { level: look(a, i) }),
                     c.jsx("span", {
                       className: "power",
                       children: a.paused ? c.jsx(ug, { size: 11 }) : c.jsx(ig, { size: 11 }),
@@ -223,7 +223,7 @@ function Producer({ g: a, unit: i }) {
                 })
               : c.jsxs(c.Fragment, {
                   children: [
-                    c.jsx(Reactor, { level: tier(a, i), ratio: h / m }),
+                    c.jsx(Reactor, { level: look(a, i), ratio: h / m }),
                     c.jsx("span", { className: "power", children: "+" }),
                   ],
                 }),
@@ -279,7 +279,7 @@ function Storage({ g: a }) {
       c.jsxs("div", {
         className: "stack",
         children: [
-          c.jsx(EngineArt, { level: tier(a, "storage") }),
+          c.jsx(EngineArt, { level: look(a, "storage") }),
           c.jsx("div", {
             children: [a.energy / i.energyCap, a.data / i.dataCap].map((r, o) =>
               c.jsxs(
@@ -317,7 +317,7 @@ function Companion({ g: a }) {
   return c.jsxs(c.Fragment, {
     children: [
       c.jsxs("div", {
-        className: "buddy",
+        className:a.tech.includes(101)?"buddy starry":"buddy",
         children: [
           c.jsxs("button", {
             title: "跟小芽打招呼",
@@ -325,7 +325,7 @@ function Companion({ g: a }) {
             children: [
               a.flower >= 0 &&
                 c.jsx("span", { className: "blossom", children: c.jsx(gg, { index: a.flower }) }),
-              c.jsx(Sprout, { level: tier(a, "companion"), mood: i ? "happy" : mood(a) }),
+              c.jsx(Sprout, { level: look(a, "companion"), mood: i ? "happy" : mood(a) }),
             ],
           }),
           c.jsx("div", { "aria-live": "polite", children: i || advice(a) }),
@@ -361,7 +361,7 @@ function Study({ g: a, open: i }) {
         className: "study line",
         children: [
           c.jsx("span", {
-            className: "researchDial phase" + tier(a, "research"),
+            className: "researchDial phase" + look(a, "research"),
             style: {
               background:
                 "conic-gradient(var(--fill) " +
@@ -369,11 +369,11 @@ function Study({ g: a, open: i }) {
                 "%,#eeeaf8 0)",
             },
             children:
-              tier(a, "research") === 1
+              look(a, "research") === 1
                 ? c.jsx(f, { size: 22 })
-                : tier(a, "research") === 2
+                : look(a, "research") === 2
                   ? c.jsx(tg, { size: 22 })
-                  : c.jsx(xo, { size: 22 }),
+                  : look(a,"research")>=4?c.jsx(ResearchGlyph,{level:look(a,"research")}):c.jsx(xo,{size:20}),
           }),
           c.jsxs("div", {
             children: [

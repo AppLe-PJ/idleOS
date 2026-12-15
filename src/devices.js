@@ -1,16 +1,17 @@
 const _3 = {
-    capacitor: "電容",
+    mirror:"折射鏡",capacitor: "電容",
     mixer: "能源分配",
     signal: "訊號",
     amplifier: "增幅器",
     synth: "合成器",
   },
-  z3 = { capacitor: Zd, mixer: Ux, signal: sg, amplifier: $p, synth: vo };
+  z3 = { mirror:vo,capacitor: Zd, mixer: Ux, signal: sg, amplifier: $p, synth: vo };
 function Modules({ id: a, g: i }) {
   const { save: r } = useApp(),
     o = stats(i);
   switch (a) {
-    case "capacitor":
+    case "mirror":return c.jsxs("button",{className:"mirrorButton",title:"折射鏡 · 3 結晶換取最多 5,000 資料",disabled:i.crystals<3||i.data>=o.dataCap,onClick:()=>dispatch({type:"mirror"}),children:[c.jsx(vo,{size:17}),"3 → "+fmt(Math.min(5000,o.dataCap-i.data))]})
+ case "capacitor":
       return c.jsxs(c.Fragment, {
         children: [
           c.jsxs("div", {

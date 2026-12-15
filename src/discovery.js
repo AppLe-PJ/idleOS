@@ -10,8 +10,9 @@ const goals = (a) => [
   ["完成專注", a.timer.done, 1],
   ["收集訊號", a.received, 5],
   ["掌握科技樹", a.tech.length, techs.length],
-  ["收集全部形態", devices.reduce((i, r) => i + tier(a, r), 0), 15],
+  ["收集全部形態", devices.reduce((i, r) => i + ownedTier(a, r), 0), 30],
   ["培育完整花園", a.blooms, 6],
+ ["捕獲星潮",a.rareCount,1],["靜心一百小時",a.focusMinutes,6000],["百級工坊",Math.min(a.core,a.storage,a.processor),100],["重構新生",a.cycles,1],["無限探索",a.infinite,10],
 ];
 function G3({ g: a, open: i }) {
   const r = goals(a),
@@ -76,11 +77,11 @@ const Qy = [
     "增幅耗能減半",
   ],
   X3 = [
-    ["水滴", "光環", "晶核"],
-    ["雙層", "矩陣", "晶格"],
-    ["雲匣", "陣列", "晶塔"],
-    ["探針", "環流", "星軌"],
-    ["嫩芽", "新葉", "飛羽"],
+    ["水滴", "光環", "晶核","雙弧","星鑽","天翼"],
+    ["雙層", "矩陣", "晶格","導軌","八極","飛梭"],
+    ["雲匣", "陣列", "晶塔","側架","六面體","浮港"],
+    ["探針", "環流", "星軌","量子","奇點","超越"],
+    ["嫩芽", "新葉", "飛羽","蝶翼","星冠","熾羽"],
   ];
 function Journal({ g: a }) {
   const i = goals(a);
@@ -128,7 +129,7 @@ function Journal({ g: a }) {
         children: ["培育", od[a.blooms % 6], " · ", seedCost(a), " 結晶"],
       }),
       c.jsx("small", { children: "用合成器製作結晶。每次開花，小芽成長 +3。每季培育費增加 2。" }),
-      c.jsx("h3", { children: "設備圖鑑" }),
+      c.jsx("h3", { children: "設備圖鑑" }),c.jsx("small",{children:"點選收藏固定外觀，再點一次恢復自動進化。能力維持原等級。"}),
       devices.map((r, o) =>
         c.jsxs(
           "div",
@@ -139,15 +140,15 @@ function Journal({ g: a }) {
               c.jsxs("b", { className: "spacer", children: [ni[r], " · ", progress(a, r)] }),
               marks.map((f, h) =>
                 c.jsxs(
-                  "span",
-                  {
-                    className: h < tier(a, r) ? "learned" : "locked",
+                  "button",{
+ title:editions[h],disabled:h>=ownedTier(a,r),"aria-pressed":look(a,r)===h+1,onClick:()=>patchGame({skins:{...a.skins,[r]:a.skins[r]===h+1?0:h+1}}),
+ className: h < ownedTier(a,r) ? "learned" : "locked",
                     children: [
                       X3[o][h],
                       c.jsx("small", {
                         children:
-                          h < tier(a, r)
-                            ? "MK." + f
+                          h < ownedTier(a,r)
+                            ? (a.skins[r]===h+1?"● ":"")+"MK." + f
                             : (o === 3 ? "科技 " : o === 4 ? "成長 " : "Lv.") + steps[r][h],
                       }),
                     ],

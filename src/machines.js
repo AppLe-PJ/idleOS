@@ -159,9 +159,7 @@ function Reactor({ level: a, ratio: i }) {
           }),
         ],
       }),
-    ],
-  });
-}
+c.jsx(Chassis,{kind:"core",level:a})],});}
 function Chip({ level: a }) {
   const i = k.useId();
   return c.jsxs("svg", {
@@ -299,6 +297,4 @@ function Chip({ level: a }) {
           o,
         ),
       ),
-    ],
-  });
-}
+c.jsx(Chassis,{kind:"processor",level:a})],});}
