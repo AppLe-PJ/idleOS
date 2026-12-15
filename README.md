@@ -1,8 +1,10 @@
-# IDLE.OS 0.3.2 · Living Widgets
+# IDLE.OS 0.4.0 · Desktop Ecosystem
 
-[遊戲與美術檢閱 ZIP](releases/0.3.2/IDLE.OS-0.3.2-HTML.zip) · [Windows x64 ZIP](releases/0.3.2/IDLE.OS-0.3.2-Windows-x64.zip) · [QA 報告](releases/0.3.2/QA.md) · [更新紀錄](CHANGELOG.md) · [數值與模擬](BALANCE.md)
+[Windows x64 測試版](releases/0.4.0/IDLE.OS-0.4.0-Windows-x64.zip) · [HTML 遊戲與美術檢閱](releases/0.4.0/IDLE.OS-0.4.0-HTML.zip) · [桌面模式與存檔復原](releases/0.4.0/Desktop.md) · [QA 與未驗證項目](releases/0.4.0/QA.md) · [更新紀錄](CHANGELOG.md) · [數值與模擬](BALANCE.md)
 
-下載 ZIP 並解壓縮。開啟 **IDLE.OS.html** 遊玩，或開啟 **IDLE.OS-Art.html** 試用獨立的美術檢閱頁。GitHub Raw 可能只會顯示原始碼。若要接續舊 HTML 進度，請先看下方「存檔與相容性」。
+Windows 11 請解壓後開啟 **idle-os.exe**，按「桌面模式 → 並行」試用獨立視窗。按 **Ctrl + Alt + E** 編輯。點系統匣圖示返回主介面，右鍵可完全結束。這份 Windows 測試版已交叉編譯，尚待實機驗證。升級前請完全關閉舊版並備份資料庫。
+
+HTML ZIP 解壓後開啟 **IDLE.OS.html** 遊玩，或開啟 **IDLE.OS-Art.html** 檢閱元件。請先下載，GitHub Raw 可能只顯示程式碼。網頁的「精簡預覽」僅在同一頁切換佈局，沒有 Windows 視窗、系統匣或全域快捷鍵。若要接續舊 HTML 進度，請先看下方「存檔與相容性」。
 
 ![工作台與小芽](releases/0.3.2/Living.png)
 
@@ -32,7 +34,7 @@
 - 若瀏覽器顯示原始碼，請下載上方 HTML 壓縮檔並解壓縮。HTML 可用 Edge 或 Chrome 開啟。若瀏覽器限制本機檔案，請使用下方的本機伺服器方式。遊戲執行不需連網。
 - Windows 11 x64 請解壓縮整個 ZIP，保留同層的 WebView2Loader.dll，啟動 idle-os.exe。需要 Microsoft Edge WebView2 Evergreen Runtime。這是從 Linux 交叉編譯的未簽章測試版，尚未在 Windows 真機驗證。無須以系統管理員執行。
 - 「偏好設定」→「開發者模式」→「進入測試存檔」可以展示全部 19 個元件，或模擬 1 小時、1 天、7 天、30 天。模擬會重設測試遊戲的進度，正式進度獨立。介面與音量偏好共用。
-- 「編輯佈局」可拖曳、縮放與隱藏元件。從「元件庫」加回。桌面模式與管理模式分別記憶佈局。原生版也會記憶視窗位置。偏好設定可儲存一組佈局與效能模式。
+- 「編輯佈局」可拖曳、縮放與隱藏元件。從「元件庫」加回。Windows 獨立桌面另有六組內建工作空間，能儲存多組自訂配置。網頁的精簡預覽與管理模式分別記憶佈局。
 - 研究後到「生產調度」開啟需要的自動化。離線排程須另外解鎖及開啟。
 - 重構需二次確認，會清除本輪資源、等級、研究與自動化，詳見數值文件。請先在測試存檔體驗。
 
@@ -62,8 +64,8 @@ Tauri 2 會重新建置前端，嵌入 dist/desktop 的 HTML、JS、CSS，產出
 
 ## 存檔與相容性
 
-- HTML 依序尋找同一瀏覽器來源的 idle.os.v3、idle.os.v2、idle.os.v1，只寫入 v3。保留舊鍵。個人進度不在 HTML 檔案內。不同瀏覽器、網址來源或變更本機檔案路徑時可能讀不到原進度。請保留舊版及原瀏覽器資料，避免同時開啟多個分頁。
-- Windows 使用 %LOCALAPPDATA%\com.applepj.idleos\idle.sqlite3。請在關閉遊戲後先備份舊資料庫。可讀取 saves 表內 id=1 的相容 JSON，第一次讀取版本 1 或 2 時另存至 legacy 表。無原版 Rust 專案及實體資料庫可比對，無法保證不同路徑或結構的舊資料庫能自動匯入。原生與網頁進度分開。
+- HTML 依序尋找同一瀏覽器來源的 idle.os.v3、idle.os.v2、idle.os.v1，進度寫入 v3，首次遷移時將舊進度另存 idle.os.before-desktop。保留舊鍵。個人進度不在 HTML 檔案內。不同瀏覽器、網址來源或變更本機檔案路徑時可能讀不到原進度。請保留舊版及原瀏覽器資料，避免同時開啟多個分頁。
+- Windows 使用 %LOCALAPPDATA%\com.applepj.idleos\idle.sqlite3。請在關閉遊戲後先備份舊資料庫。可讀取 saves 表內 id=1 的相容 JSON，第一次讀取版本 1 或 2 時另存至 legacy 表。升級前會把首份舊版 JSON 備份到 before_desktop 表。不會搜尋其他資料庫路徑。原生與網頁進度分開。
 - 桌面、下載與暫存預覽只統計名稱及大小，預覽清單不寫入存檔。網頁版只處理手動選取的檔案。硬體資訊無法取得時顯示「不可用」。
 
 ## 開發與測試
@@ -80,12 +82,13 @@ cargo test --locked --manifest-path src-tauri/Cargo.toml
 
 | 目錄或模組 | 職責 |
 | --- | --- |
+| src/desktop/ | 常駐核心、視窗同步、桌面編輯、配置、螢幕定位、更新頻率 |
 | src/full/ | 生活模式的六款原型整合、擴充元件、收藏與獨立檢閱入口 |
 | src/engine.js、balance.js、research.js、automation.js | 資源、科技、調度、時間推進與模擬 |
 | src/growth.js、geometry.jsx、geometry.css、chassis.jsx、feedback.js、companion.js | 進化、外觀、音效與小芽 |
 | src/tree.jsx、control.jsx、board.js、flow.js、display.jsx | 研究、調度、工作台、連線與顯示偏好 |
 | src/save.js、store.js、window.js、monitor.js、preview.jsx | 存檔、視窗、監控與檔案預覽 |
-| src-tauri/src | Rust 命令、唯讀分析、CPU 與 RAM 採樣、SQLite |
+| src-tauri/src | Rust 命令、唯讀分析、CPU 與 RAM 採樣、SQLite、單一實例、原生視窗、系統匣、快捷鍵 |
 | scripts/build.mjs、src/order.json | 依序合併共用作用域的 JS 與轉譯後的 JSX，產出遊戲、檢閱頁和桌面資產 |
 
 ## 復原來源
