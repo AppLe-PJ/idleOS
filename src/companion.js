@@ -14,10 +14,10 @@ function advice(a) {
   if (a.timer.end) return "我會安靜陪你，專心做眼前的事吧。";
   if (a.energy >= i.energyCap || a.data >= i.dataCap) return "倉庫滿了，要不要擴充空間？";
   if (a.energy < 1 && i.output < i.rate) return "能源不太夠，先升級核心吧！";
-  const r = techs.findIndex((o, f) => available(a, f) && a.data >= techs[f].cost);
+  if(a.job)return "正在研究「"+techs[a.job.id].name+"」，還要 "+Math.ceil((a.job.end-a.at)/60000)+" 分。";const r = techs.findIndex((o, f) => available(a, f) && a.data >= techs[f].cost);
   return r >= 0 ? "可以研究「" + techs[r].name + "」了！" : "今天也一起，慢慢累積能量吧！";
 }
-function reply(a, i) {
+function reply(a,i){if(i.tech.includes(90)&&/星|宇宙/.test(a))return i.rareCount?"一起看過 "+i.rareCount+" 次星潮了！":"研究失落訊號，就能一起守候星潮。";
   return /花|結晶/.test(a)
     ? "我們已經種了 " + i.blooms + " 朵花，還有 " + i.crystals + " 顆結晶。"
     : /長大|成長/.test(a)

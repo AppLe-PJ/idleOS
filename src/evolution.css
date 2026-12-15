@@ -59,3 +59,19 @@
 @container (max-width:905px){.navlinks span,.mode span,.stage span{display:none}.navlinks button{padding:0 8px}}
 @container (max-width:650px){.heading .tool span,.full .logo{display:none}.navlinks button{padding:2px}.heading .tool{padding:0 6px}}
 @container (max-width:365px){.heading h1{display:none}.full .navlinks{margin-left:0}.heading .tool{padding:0 4px}.heading .gems{font-size:11px}}
+.treeBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;margin-top:12px}
+.treeBar input,.panel select{font:inherit;padding:8px;border-radius:10px;border:1px solid var(--rim);background:white;color:inherit;max-width:100%}
+.treeBar input{flex:1;min-width:130px}
+.universe{height:clamp(185px,calc(50dvh / var(--zoom)),560px);cursor:grab;touch-action:none;overscroll-behavior:contain;user-select:none;padding-top:36px}
+.universe:active{cursor:grabbing}
+.universe .map button{border-radius:14px;padding:4px 6px}
+.universe .map button.locked{color:#737f91;opacity:1;background:#f1f4f8}
+.panel progress{width:65px;accent-color:var(--tune)}
+.panel .decision,.modal-lab .row,.modal-control .row{flex-wrap:wrap}
+.panel .decision .spacer{min-width:150px}
+.decision .spacer button{font-size:11px;padding:4px;margin:2px}
+.app .modal-tree{width:min(1224px,calc(96vw / var(--zoom)))}
+.universe .map > svg{display:block;max-width:none}
+.modal-control .switch{display:flex;align-items:center}
+.modal-control button.row,.modal-control .row small{white-space:normal}
+.treeBar button{padding:7px 10px}

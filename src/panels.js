@@ -1,6 +1,6 @@
 const Tp = {
   ...ds,
-  tree: "科技樹",
+  control:"生產調度",tree:"科技樹",
   journal: "圖鑑與成就",
   links: "元件連接",
   library: "元件庫",
@@ -80,14 +80,14 @@ function Panels({ panel: a, close: i, open: r }) {
                 }),
               ],
             }),
-          a === "tree" && c.jsx(Tree, { g: m }),
+          a==="control"&&c.jsx(Control,{g:m}),a === "tree" && c.jsx(Tree, { g: m }),
           a === "journal" && c.jsx(Journal, { g: m }),
           a === "links" && c.jsx(Flow, { g: m }),
           a === "timer" &&
             c.jsxs(c.Fragment, {
               children: [
                 c.jsxs("p", {
-                  children: ["累計完成 ", m.timer.done, " 回專注。選擇時長會重設本次進度。"],
+                  children: ["累計完成 ", m.timer.done," 回專注 · V0.3 累計 ",m.focusMinutes," 分鐘。選擇時長會重設本次進度。"],
                 }),
                 [1, 15, 25, 45].map((v) =>
                   c.jsxs(
@@ -224,7 +224,7 @@ function Panels({ panel: a, close: i, open: r }) {
                 }),
                 c.jsxs("p", {
                   children: [
-                    "IDLE.OS v0.2.0 · ",
+                    "IDLE.OS v0.3.0 · ",
                     native ? "Windows" : "網頁版不支援系統取樣與視窗置頂",
                   ],
                 }),
@@ -254,7 +254,7 @@ function Panels({ panel: a, close: i, open: r }) {
                         },
                         children: "展示全部 18 個元件 · 重設測試進度",
                       }),
-                      ["core", "processor", "storage"].map((v) =>
+                      c.jsx(Simulation,{}),["core", "processor", "storage"].map((v) =>
                         c.jsxs(
                           "label",
                           {
@@ -264,7 +264,7 @@ function Panels({ panel: a, close: i, open: r }) {
                               c.jsx("input", {
                                 type: "range",
                                 min: 1,
-                                max: 24,
+                                max: maxLevel,
                                 "aria-label": ni[v] + "等級",
                                 value: m[v],
                                 onChange: (x) => preview(v, 0, +x.target.value),

@@ -3,7 +3,7 @@
   "feedback.js",
   "vendor/tauri.js",
   "window.js",
-  "engine.js",
+  "balance.js","engine.js","research.js","automation.js",
   "save.js",
   "growth.js",
   "store.js",
@@ -20,7 +20,7 @@
   "vendor/grid.js",
   "board.js",
   "flow.js",
-  "display.jsx",
+  "display.jsx","tree.jsx","control.jsx",
   "panels.js",
   "app.js"
 ]

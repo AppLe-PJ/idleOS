@@ -1,3 +1,4 @@
+import {model} from "./model.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -12,12 +13,7 @@ test("immutable V0.2 backup", () => {
   );
 });
 test("resource conversion, upgrades, research and dependencies", async () => {
-  const source =
-    readFileSync("src/engine.js", "utf8") +
-    "\nexport {fresh,advance,techs,act,available}";
-  const { fresh, advance, techs, act, available } = await import(
-    "data:text/javascript;base64," + Buffer.from(source).toString("base64")
-  );
+const {fresh,advance,techs,act,available}=model;
   const start = advance(fresh(0), 15000);
   assert.equal(start.energy, 110);
   assert.equal(start.data, 25);
@@ -26,7 +22,7 @@ test("resource conversion, upgrades, research and dependencies", async () => {
   const done = act(start, { type: "research", id: 0 });
   assert.equal(available(done, 1), true);
   assert.equal(done.data, 0);
-  assert.equal(techs.length, 20);
+  assert.equal(techs.length, 120);
 });
 test("V0.2 standalone -> restored build with no network and the same storage", async () => {
   const browser = await chromium.launch({
@@ -75,7 +71,7 @@ test("V0.2 standalone -> restored build with no network and the same storage", a
     await page.keyboard.press("Escape");
     await page.getByTestId("core").getByText("升級").click();
     const save = await page.evaluate(() =>
-      JSON.parse(localStorage.getItem("idle.os.v2")),
+      JSON.parse(localStorage.getItem("idle.os.v3")),
     );
     assert.equal(save.lab.game.core, 11);
     assert.equal(save.main.game.core, 2);

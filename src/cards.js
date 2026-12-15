@@ -157,7 +157,7 @@ function Upgrade({ g: a, unit: i }) {
       r > f.energyCap
         ? "請先擴充空間"
         : i === "storage"
-          ? "容量 ×2"
+          ? "下級能源上限 "+fmt(stats({...a,storage:a.storage+1}).energyCap)
           : i === "core"
             ? "基礎產能 +2/s"
             : "基礎產速 +1/s";
@@ -351,10 +351,10 @@ function Companion({ g: a }) {
   });
 }
 function Study({ g: a, open: i }) {
-  const r = techs.findIndex((m, p) => available(a, p)),
+  const r = a.job?.id??techs.findIndex((m, p) => available(a, p)),
     o = techs[r],
     f = R3[r] ?? (o ? bo : Da),
-    h = o && o.cost <= a.data;
+    h = !a.job && o && o.cost <= a.data;
   return c.jsxs(c.Fragment, {
     children: [
       c.jsxs("div", {
@@ -365,7 +365,7 @@ function Study({ g: a, open: i }) {
             style: {
               background:
                 "conic-gradient(var(--fill) " +
-                (o ? Math.min(100, (100 * a.data) / o.cost) : 100) +
+                (a.job ? 100*(a.at-a.job.start)/(a.job.end-a.job.start) : o ? Math.min(100, (100 * a.data) / o.cost) : 100) +
                 "%,#eeeaf8 0)",
             },
             children:
@@ -379,7 +379,7 @@ function Study({ g: a, open: i }) {
             children: [
               c.jsx("b", { children: o?.name ?? "全部研究完成" }),
               c.jsx("small", {
-                children: o
+                children: a.job?"剩 "+Math.ceil((a.job.end-a.at)/60000)+" 分":o
                   ? fmt(Math.min(a.data, o.cost)) + " / " + o.cost + " 資料"
                   : "全科技已啟用",
               }),

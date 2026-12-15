@@ -23,15 +23,15 @@ const widgetIds = [
     desk: { visible: ["core", "companion"], layouts: {} },
   }),
   profile = () => ({ tools: { note: "", tasks: [] }, game: fresh(Date.now()), boards: defaults() }),
-  saveKey = "idle.os.v2";
+  saveKey = "idle.os.v3";
 async function loadSave() {
   const a = native
     ? await W("read_state")
-    : (localStorage.getItem(saveKey) ?? localStorage.getItem("idle.os.v1"));
+    : (localStorage.getItem(saveKey) ?? localStorage.getItem("idle.os.v2") ?? localStorage.getItem("idle.os.v1"));
   return a
     ? migrate(a)
     : {
-        version: 2,
+        version: 3,
         main: profile(),
         lab: profile(),
         mode: "full",
@@ -42,7 +42,7 @@ async function loadSave() {
 }
 function migrate(a) {
   const i = JSON.parse(a);
-  if (![1, 2].includes(i.version)) throw Error("無法辨識存檔版本");
+  if (![1, 2, 3].includes(i.version)) throw Error("無法辨識存檔版本");
   for (const r of [i.main, i.lab]) {
     if (
       !r?.boards?.full ||
@@ -70,12 +70,12 @@ function migrate(a) {
       }
     ((r.tools ??= { note: "", tasks: [] }),
       (r.game = {
-        ...fresh(r.game.at),
+        ...fresh(r.game.at),capacityFactor:i.version<3&&r.game.storage>9?2**(r.game.storage-9)/(r.game.storage/9)**balance.storagePower:1,
         ...r.game,
         links: routes.map((o, f) => r.game.links?.[f] ?? !0),
       }));
   }
-  return ((i.sound = { ...preferences, ...i.sound }), (i.version = 2), i);
+  return ((i.sound = { ...preferences, ...i.sound }), (i.version = 3), i);
 }
 let ky = Promise.resolve();
 function persist(a) {

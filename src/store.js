@@ -36,7 +36,9 @@ function refreshGame() {
     i = advance(a, Date.now()),
     r =
       _e.save.sound.events && i.signal < 0 && i.at >= i.nextSignal ? receive(i, Math.random()) : i;
-  if (
+  if(r.tech.length>a.tech.length){feedback("research","research");toast("研究完成 · "+techs[r.tech.at(-1)].name)}
+ for(const d of devices)if(tier(r,d)>tier(a,d))feedback("evolve",d,"MK."+marks[tier(r,d)-1])
+ if (
     (r !== i && toast("收到新訊號 · " + signalNames[r.signal]),
     modify({ game: r }, !1),
     r.timer.done > a.timer.done)
@@ -44,7 +46,7 @@ function refreshGame() {
     toast("專注完成！起身走走，讓眼睛休息一下。", 7e3);
   else if (r.at - a.at >= 6e4) {
     const o = Math.floor(r.energy - a.energy);
-    toast("歡迎回來 · 能源 " + (o >= 0 ? "+" : "") + o + "　資料 +" + fmt(r.data - a.data), 6e3);
+    toast("歡迎回來 · 能源 " + (o >= 0 ? "+" : "") + o + "　資料 " +(r.data>=a.data?"+":"")+ fmt(r.data - a.data), 6e3);
   }
   return r;
 }
@@ -110,11 +112,11 @@ function dispatch(a) {
     a.type === "pause" && feedback("switch", "processor"),
     a.type === "boost" && feedback("gain", "pulse"),
     a.type === "upgrade" && feedback("upgrade", a.key),
-    a.type === "research" && feedback("research", "research"),
+    a.type === "research" && !r.job && feedback("research", "research"),
     a.type === "upgrade" && toast(units[a.key] + " 已升至 Lv. " + r[a.key]),
     a.type === "research" &&
       toast(
-        "研究完成 · " +
+        (r.job?"研究開始 · ":"研究完成 · ") +
           techs[a.id].name +
           (stage(r) !== stage(i) ? "　進入" + stages[stage(r) - 1] : ""),
       ),
@@ -158,7 +160,7 @@ function preview(a, i, r) {
       ...(a === "companion"
         ? { bond: f }
         : a === "research"
-          ? { tech: techs.slice(0, f).map((p, g) => g) }
+          ? {queue:[],job:null, tech: techs.slice(0, f).map((p, g) => g) }
           : { [a]: f }),
     },
     m = stats(h);
@@ -252,7 +254,7 @@ function developer(a) {
           data: stats(i).dataCap,
         },
       }),
-    a === "unlock" && modify({ game: { ...i, tech: techs.map((r, o) => o) } }),
+    a === "unlock" && modify({ game: { ...i,job:null,queue:[],tech:techs.map((r, o) => o) } }),
     a === "skip")
   ) {
     const r = (o) => (o ? o - 36e5 : 0);
@@ -260,7 +262,7 @@ function developer(a) {
       game: advance(
         {
           ...i,
-          at: r(i.at),
+          at:r(i.at),nextAuto:r(i.nextAuto),job:i.job?{...i.job,start:r(i.job.start),end:r(i.job.end)}:null,
           boostUntil: r(i.boostUntil),
           readyAt: r(i.readyAt),
           ampUntil: r(i.ampUntil),
@@ -272,3 +274,5 @@ function developer(a) {
     });
   }
 }
+
+function patchGame(change){modify({game:{...refreshGame(),...change}})}

@@ -31,13 +31,13 @@ function Modules({ id: a, g: i }) {
             className: "pair",
             children: [
               c.jsxs("button", {
-                title: "最多存入 100 能源",
+                title: "最多存入 "+(100+modifiers(i.tech).mass)+" 能源",
                 disabled: !online(i, 3) || !i.energy || i.charge >= o.reserve,
                 onClick: () => dispatch({ type: "charge" }),
                 children: [c.jsx(Cx, {}), "儲能"],
               }),
               c.jsxs("button", {
-                title: "最多取出 100 能源",
+                title: "最多取出 "+(100+modifiers(i.tech).mass)+" 能源",
                 disabled: !online(i, 4) || !i.charge || i.energy >= o.energyCap,
                 onClick: () => dispatch({ type: "release" }),
                 children: [c.jsx(Qd, {}), "釋放"],
@@ -103,7 +103,7 @@ function Modules({ id: a, g: i }) {
             children: [
               c.jsx(Yx, { size: 17 }),
               "產能 ×1.5 · ",
-              i.tech.includes(9) ? 90 : 45,
+              modifiers(i.tech).time+(i.tech.includes(9) ? 90 : 45),
               " 秒",
             ],
           }),
@@ -121,10 +121,10 @@ function Modules({ id: a, g: i }) {
     case "synth":
       return c.jsxs(c.Fragment, {
         children: [
-          c.jsx("div", { className: "line between", children: "60 能源 + 30 資料" }),
+          c.jsx("div", { className: "line between", children: (60-modifiers(i.tech).craft)+" 能源 + 30 資料" }),
           c.jsxs("button", {
             className: "cta",
-            disabled: !online(i, 6) || !online(i, 7) || i.energy < 60 || i.data < 30,
+            disabled: !online(i, 6) || !online(i, 7) || i.energy < 60-modifiers(i.tech).craft || i.data < 30,
             onClick: () => dispatch({ type: "craft" }),
             children: ["合成 ", yieldPerCraft(i), " 結晶"],
           }),

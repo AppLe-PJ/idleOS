@@ -1,0 +1,1 @@
+const balance={levels:100,upgradePower:3.3,storagePower:3.2,researchSeconds:940,firstSeconds:240,dataScale:420,decayHours:6,autoSeconds:120,permanent:.12,prestigeAt:60,endlessStep:.025}
