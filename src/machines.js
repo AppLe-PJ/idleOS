@@ -1,4 +1,9 @@
 function Reactor({ level: a, ratio: i }) {
+  if (useApp().save.sound.appearance === "geometry")
+    return c.jsx(Glyph, { kind: "core", level: a, ratio: i, extra: "machine" });
+  return c.jsx(ClassicReactor, { level: a, ratio: i });
+}
+function ClassicReactor({ level: a, ratio: i }) {
   const r = k.useId(),
     o = (f) => "url(#" + r + f + ")";
   return c.jsxs("svg", {
@@ -32,12 +37,22 @@ function Reactor({ level: a, ratio: i }) {
             id: r + "s",
             children: [
               c.jsx("stop", { stopColor: "#43b99e", stopOpacity: ".35" }),
-              c.jsx("stop", { offset: "1", stopColor: "#56c9ab", stopOpacity: "0" }),
+              c.jsx("stop", {
+                offset: "1",
+                stopColor: "#56c9ab",
+                stopOpacity: "0",
+              }),
             ],
           }),
         ],
       }),
-      c.jsx("ellipse", { cx: "100", cy: "142", rx: "60", ry: "9", fill: o("s") }),
+      c.jsx("ellipse", {
+        cx: "100",
+        cy: "142",
+        rx: "60",
+        ry: "9",
+        fill: o("s"),
+      }),
       c.jsxs("g", {
         className: "part",
         children: [
@@ -78,7 +93,13 @@ function Reactor({ level: a, ratio: i }) {
       c.jsxs("g", {
         className: "part",
         children: [
-          c.jsx("circle", { cx: "100", cy: "73", r: "55", fill: o("b"), stroke: "#afe6d9" }),
+          c.jsx("circle", {
+            cx: "100",
+            cy: "73",
+            r: "55",
+            fill: o("b"),
+            stroke: "#afe6d9",
+          }),
           c.jsx("circle", {
             cx: "100",
             cy: "73",
@@ -164,6 +185,11 @@ function Reactor({ level: a, ratio: i }) {
   });
 }
 function Chip({ level: a }) {
+  if (useApp().save.sound.appearance === "geometry")
+    return c.jsx(Glyph, { kind: "processor", level: a, extra: "machine" });
+  return c.jsx(ClassicChip, { level: a });
+}
+function ClassicChip({ level: a }) {
   const i = k.useId();
   return c.jsxs("svg", {
     className: "machine",
@@ -196,12 +222,22 @@ function Chip({ level: a }) {
             id: i + "shadow",
             children: [
               c.jsx("stop", { stopColor: "#4168ca", stopOpacity: ".36" }),
-              c.jsx("stop", { offset: "1", stopColor: "#5895e2", stopOpacity: "0" }),
+              c.jsx("stop", {
+                offset: "1",
+                stopColor: "#5895e2",
+                stopOpacity: "0",
+              }),
             ],
           }),
         ],
       }),
-      c.jsx("ellipse", { cx: "100", cy: "127", rx: "83", ry: "21", fill: "url(#" + i + "shadow)" }),
+      c.jsx("ellipse", {
+        cx: "100",
+        cy: "127",
+        rx: "83",
+        ry: "21",
+        fill: "url(#" + i + "shadow)",
+      }),
       c.jsx("g", {
         className: "part",
         children: [0, 1].map((r) =>
@@ -221,7 +257,12 @@ function Chip({ level: a }) {
                         fill: "none",
                         strokeWidth: "1.8",
                       }),
-                      c.jsx("circle", { cx: "13", cy: "107", r: "2.5", fill: "#92baff" }),
+                      c.jsx("circle", {
+                        cx: "13",
+                        cy: "107",
+                        r: "2.5",
+                        fill: "#92baff",
+                      }),
                       c.jsx("path", {
                         d: "M48 76L26 88v12l-13 7",
                         stroke: "#408bef",

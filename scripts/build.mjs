@@ -14,9 +14,10 @@ const js = JSON.parse(read("order.json"))
   )
   .join("\n");
 parse(js, { ecmaVersion: "latest", sourceType: "module" });
+const styles = ["style.css", "evolution.css", "geometry.css"].map(read).join("\n");
 const html = read("shell.html")
   .replace("{{SCRIPT}}", () => js.replace(/<\/script/gi, "<\\/script"))
-  .replace("{{CSS}}", () => read("style.css") + read("evolution.css"));
+  .replace("{{CSS}}", () => styles);
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/IDLE.OS.html", html);
 // Desktop uses separate same-origin assets to keep executable inline scripts out of the CSP.
@@ -29,4 +30,4 @@ writeFileSync(
     .replace("<style>{{CSS}}</style>", '<link rel="stylesheet" href="./app.css">'),
 );
 writeFileSync("dist/desktop/app.js", js);
-writeFileSync("dist/desktop/app.css", read("style.css") + read("evolution.css"));
+writeFileSync("dist/desktop/app.css", styles);

@@ -1,4 +1,5 @@
 const preferences = {
+  appearance: "geometry",
   scale: 100,
   density: 1,
   hue: 211,

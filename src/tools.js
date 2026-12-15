@@ -61,7 +61,10 @@ function dg({ index: a }) {
     className: "todo",
     role: "checkbox",
     "aria-checked": r.done,
-    onClick: () => saveTools({ tasks: i.map((o, f) => (f === a ? { ...o, done: !o.done } : o)) }),
+    onClick: () =>
+      saveTools({
+        tasks: i.map((o, f) => (f === a ? { ...o, done: !o.done } : o)),
+      }),
     children: [
       c.jsx("span", { children: r.done && c.jsx(Da, { size: 12 }) }),
       c.jsx("b", { children: r.text }),
@@ -80,7 +83,9 @@ function ToolTile({ id: a, open: i }) {
           children: [
             m >= 0
               ? c.jsx(dg, { index: m })
-              : c.jsx("small", { children: r.length ? "任務全數完成" : "今天想完成什麼？" }),
+              : c.jsx("small", {
+                  children: r.length ? "任務全數完成" : "今天想完成什麼？",
+                }),
             c.jsxs("button", {
               className: "soft",
               onClick: () => i("task"),
@@ -98,7 +103,10 @@ function ToolTile({ id: a, open: i }) {
     className: "micro",
     title: ds[f],
     onClick: () => i(f),
-    children: [c.jsx(h, { size: 22 }), a === "note" && !!o && c.jsx("i", {})],
+    children: [
+      c.jsx(StyledIcon, { kind: a, classic: h, size: 22 }),
+      a === "note" && !!o && c.jsx("i", {}),
+    ],
   });
 }
 function Utilities({ panel: a, open: i, close: r }) {
@@ -115,7 +123,9 @@ function Utilities({ panel: a, open: i, close: r }) {
   if (a === "task")
     return c.jsxs(c.Fragment, {
       children: [
-        c.jsxs("p", { children: ["已完成 ", o.filter((A) => A.done).length, " / ", o.length] }),
+        c.jsxs("p", {
+          children: ["已完成 ", o.filter((A) => A.done).length, " / ", o.length],
+        }),
         c.jsx(fg, {}),
         o.map((A, _) =>
           c.jsxs(
@@ -140,7 +150,9 @@ function Utilities({ panel: a, open: i, close: r }) {
   if (a === "note")
     return c.jsxs(c.Fragment, {
       children: [
-        c.jsx("p", { children: "僅在按下儲存後寫入目前的本機存檔。關閉將捨棄本次修改。" }),
+        c.jsx("p", {
+          children: "僅在按下儲存後寫入目前的本機存檔。關閉將捨棄本次修改。",
+        }),
         c.jsx("textarea", {
           placeholder: "寫下靈感…",
           maxLength: 6e3,
@@ -167,11 +179,26 @@ function Utilities({ panel: a, open: i, close: r }) {
         c.jsxs("div", {
           className: "shortcuts",
           children: [
-            c.jsxs("button", { onClick: () => i("task"), children: [c.jsx(eg, {}), "任務"] }),
-            c.jsxs("button", { onClick: () => i("note"), children: [c.jsx(og, {}), "筆記"] }),
-            c.jsxs("button", { onClick: () => i("timer"), children: [c.jsx(Fp, {}), "番茄鐘"] }),
-            c.jsxs("button", { onClick: () => i("tree"), children: [c.jsx(bo, {}), "科技樹"] }),
-            c.jsxs("button", { onClick: () => i("sorter"), children: [c.jsx(Ip, {}), "檔案分類"] }),
+            c.jsxs("button", {
+              onClick: () => i("task"),
+              children: [c.jsx(eg, {}), "任務"],
+            }),
+            c.jsxs("button", {
+              onClick: () => i("note"),
+              children: [c.jsx(og, {}), "筆記"],
+            }),
+            c.jsxs("button", {
+              onClick: () => i("timer"),
+              children: [c.jsx(Fp, {}), "番茄鐘"],
+            }),
+            c.jsxs("button", {
+              onClick: () => i("tree"),
+              children: [c.jsx(bo, {}), "科技樹"],
+            }),
+            c.jsxs("button", {
+              onClick: () => i("sorter"),
+              children: [c.jsx(Ip, {}), "檔案分類"],
+            }),
             c.jsxs("button", {
               onClick: () => i("recycler"),
               children: [c.jsx(rg, {}), "暫存分析"],

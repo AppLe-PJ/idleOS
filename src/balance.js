@@ -1,5 +1,6 @@
 const balance = {
   levels: 100,
+  overflowSeconds: 21600,
   upgradePower: 3.3,
   storagePower: 3.2,
   researchSeconds: 940,

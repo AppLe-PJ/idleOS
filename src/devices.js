@@ -6,7 +6,14 @@ const _3 = {
     amplifier: "增幅器",
     synth: "合成器",
   },
-  z3 = { mirror: vo, capacitor: Zd, mixer: Ux, signal: sg, amplifier: $p, synth: vo };
+  z3 = {
+    mirror: vo,
+    capacitor: Zd,
+    mixer: Ux,
+    signal: sg,
+    amplifier: $p,
+    synth: vo,
+  };
 function Modules({ id: a, g: i }) {
   const { save: r } = useApp(),
     o = stats(i);
@@ -17,7 +24,10 @@ function Modules({ id: a, g: i }) {
         title: "折射鏡 · 3 結晶換取最多 5,000 資料",
         disabled: i.crystals < 3 || i.data >= o.dataCap,
         onClick: () => dispatch({ type: "mirror" }),
-        children: [c.jsx(vo, { size: 17 }), "3 → " + fmt(Math.min(5000, o.dataCap - i.data))],
+        children: [
+          c.jsx(StyledIcon, { kind: a, classic: vo, size: 17 }),
+          "3 → " + fmt(Math.min(5000, o.dataCap - i.data)),
+        ],
       });
     case "capacitor":
       return c.jsxs(c.Fragment, {
@@ -25,12 +35,20 @@ function Modules({ id: a, g: i }) {
           c.jsxs("div", {
             className: "line between",
             children: [
-              c.jsx("div", {
-                className: "battery",
-                children: Array.from({ length: 12 }, (f, h) =>
-                  c.jsx("i", { className: i.charge * 12 > o.reserve * h ? "lit" : "" }, h),
-                ),
-              }),
+              r.sound.appearance === "geometry"
+                ? c.jsx(Glyph, { kind: a, ratio: i.charge / o.reserve })
+                : c.jsx("div", {
+                    className: "battery",
+                    children: Array.from({ length: 12 }, (f, h) =>
+                      c.jsx(
+                        "i",
+                        {
+                          className: i.charge * 12 > o.reserve * h ? "lit" : "",
+                        },
+                        h,
+                      ),
+                    ),
+                  }),
               c.jsxs("b", {
                 children: [fmt(i.charge), " ", c.jsxs("small", { children: ["/ ", o.reserve] })],
               }),
@@ -74,10 +92,10 @@ function Modules({ id: a, g: i }) {
           c.jsxs("small", {
             children: [
               "運算 ",
-              +(o.output * o.price).toFixed(2),
+              +((o.output + o.recycling) * o.price).toFixed(2),
               "/s　·　能源淨額",
               " ",
-              +(o.input - o.output * o.price).toFixed(2),
+              +(o.input - (o.output + o.recycling) * o.price).toFixed(2),
               "/s",
             ],
           }),
@@ -94,14 +112,16 @@ function Modules({ id: a, g: i }) {
               : dispatch({ type: "claim" })
             : preference({ events: !0 }),
         children: [
-          c.jsx(sg, { size: 18 }),
+          c.jsx(StyledIcon, { kind: a, classic: sg, size: 18 }),
           r.sound.events
             ? i.signal < 0
               ? "搜尋 " + Math.ceil((i.nextSignal - i.at) / 1e3) + "s"
               : signalNames[i.signal]
             : "訊號已關閉",
           c.jsx("span", { className: "spacer" }),
-          c.jsx("small", { children: r.sound.events ? (i.signal < 0 ? "關閉" : "領取") : "開啟" }),
+          c.jsx("small", {
+            children: r.sound.events ? (i.signal < 0 ? "關閉" : "領取") : "開啟",
+          }),
         ],
       });
     case "amplifier":
@@ -110,7 +130,9 @@ function Modules({ id: a, g: i }) {
           c.jsxs("div", {
             className: "line between",
             children: [
-              c.jsx(Yx, { size: 17 }),
+              r.sound.appearance === "geometry"
+                ? c.jsx(Glyph, { kind: a })
+                : c.jsx(Yx, { size: 17 }),
               "產能 ×1.5 · ",
               modifiers(i.tech).time + (i.tech.includes(9) ? 90 : 45),
               " 秒",
@@ -132,7 +154,10 @@ function Modules({ id: a, g: i }) {
         children: [
           c.jsx("div", {
             className: "line between",
-            children: 60 - modifiers(i.tech).craft + " 能源 + 30 資料",
+            children: [
+              c.jsx(GeometricOnly, { kind: a }),
+              60 - modifiers(i.tech).craft + " 能源 + 30 資料",
+            ],
           }),
           c.jsxs("button", {
             className: "cta",

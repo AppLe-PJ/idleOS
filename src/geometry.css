@@ -1,0 +1,266 @@
+/* Keep module dimensions and hit targets independent of the visual skin. */
+.app[data-appearance="geometry"] {
+  --paper: hsl(var(--tone) 18% 97.8%);
+  --rim: hsl(var(--tone) 16% 91%);
+}
+[data-appearance="geometry"] :is(.core, .capacitor, .mixer, .companion) {
+  --accent: #237e6d;
+  --fill: #5ca995;
+  --tint: #eaf6f1;
+}
+[data-appearance="geometry"] :is(.processor, .monitor, .signal) {
+  --accent: #436d99;
+  --fill: #759fc7;
+  --tint: #edf4fa;
+}
+[data-appearance="geometry"] :is(.research, .pulse, .synth, .amplifier) {
+  --accent: #745d9c;
+  --fill: #9a82bc;
+  --tint: #f3eff9;
+}
+.app[data-appearance="geometry"] .card.companion {
+  background: transparent;
+}
+.app[data-appearance="geometry"] .card .cta {
+  box-shadow: none;
+  border: 0;
+}
+.app[data-appearance="geometry"] .micro svg {
+  width: 18px;
+  height: 18px;
+}
+.app[data-appearance="geometry"] :is(nav, .heading, .more, .goal) svg:not(.glyph) {
+  max-width: 18px;
+  max-height: 18px;
+  stroke-width: 1.8;
+}
+.glyph {
+  color: var(--accent, currentColor);
+  flex: none;
+  display: block;
+  pointer-events: none;
+}
+.glyph.glyphMini {
+  color: inherit;
+}
+.app .artButton .glyph,
+.app .buddy .glyph {
+  width: 48px;
+  height: 48px;
+  max-height: 100%;
+}
+.app .stack .glyph {
+  width: 40px;
+  height: 40px;
+}
+.app .between .glyph {
+  width: 34px;
+  height: 34px;
+}
+.app .researchDial.geoDial {
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.app .geoDial svg.glyph {
+  width: 35px;
+  height: 35px;
+  padding: 0;
+}
+.app .card.pulse strong:has(.glyph) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  width: 36px;
+  height: 36px;
+  color: var(--accent);
+}
+.pulse strong .glyph {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.app .catalog .glyph:not(.glyphMini) {
+  width: 36px;
+  height: 36px;
+}
+.app .catalog button:disabled .glyph {
+  color: #969eab;
+}
+.app .modal-control .glyph {
+  width: 32px;
+  height: 32px;
+}
+.app .modal-control h3:has(.glyph) {
+  gap: 8px;
+}
+.glyph .geoBlock {
+  transition: transform 0.6s ease;
+}
+.geoScatter .geoBlock {
+  transform: translate(4px, 4px) rotate(10deg);
+  transform-origin: 9px 9px;
+}
+@container (max-height:100px) {
+  .app .between .glyph,
+  .app .stack .glyph {
+    width: 30px;
+    height: 30px;
+  }
+  .app .researchDial.geoDial {
+    width: 32px;
+    height: 32px;
+  }
+  .app .geoDial svg.glyph {
+    width: 29px;
+    height: 29px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .normal:not(.reduced) .glyph:not(.glyphMini) .geoSpin {
+    animation: geoTurn var(--period) linear infinite;
+  }
+  .normal:not(.reduced) .glyph:not(.glyphMini) .geoBeat {
+    animation: geoBreathe var(--tempo) ease-in-out infinite;
+  }
+  .normal:not(.reduced) .glyph:not(.glyphMini) .geoBit {
+    animation: geoScan var(--tempo) ease-in-out infinite;
+  }
+  .normal:not(.reduced) .glyph:not(.glyphMini) .geoSlice {
+    animation: geoLift var(--tempo) ease-in-out infinite;
+  }
+  .normal:not(.reduced) .glyph:not(.glyphMini) .geoSeed {
+    animation: geoMorph var(--tempo) ease-in-out infinite;
+  }
+  .normal:not(.reduced) .glyph.sprout .geoEyes {
+    animation: geoBlink 6s infinite;
+  }
+  .normal:not(.reduced) .glyph.happy .geoSeed {
+    animation-duration: 1s;
+  }
+  .normal:not(.reduced) .glyph.sleepy .geoSeed {
+    animation-duration: 7s;
+  }
+  .normal:not(.reduced)
+    :is(.amplifier, .eventButton[title="搜尋"], .eventButton[title="關閉隨機訊號"])
+    .geoWave {
+    animation: geoRadiate 2.9s ease-in-out infinite;
+  }
+  .normal .catalog button:not(:hover) .glyph * {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes geoTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes geoBreathe {
+  50% {
+    transform: scale(1.22);
+    opacity: 0.28;
+  }
+}
+@keyframes geoScan {
+  20% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+  40% {
+    opacity: 0.27;
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+@keyframes geoLift {
+  50% {
+    transform: translateY(-1.7px);
+  }
+}
+@keyframes geoRadiate {
+  50% {
+    opacity: 0.32;
+  }
+}
+@keyframes geoBlink {
+  0%,
+  45%,
+  49%,
+  100% {
+    transform: scaleY(1);
+  }
+  47% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes geoMorph {
+  36% {
+    d: path("M0 -17C8 -17 14 -7 14 1C14 11 10 15 0 15C-9 15 -16 11 -16 1C-16 -7 -8 -17 0 -17Z");
+  }
+  70% {
+    d: path("M0 -13C9 -13 17 -6 17 2C17 11 8 14 0 14C-10 14 -17 12 -17 2C-17 -6 -9 -13 0 -13Z");
+  }
+}
+/* Separate symbol and button weights from the legacy page-wide SVG rule. */
+svg.glyph {
+  stroke-width: 1.65;
+}
+svg.glyphMini {
+  stroke-width: 3.65;
+}
+.glyphMini .geoSeed {
+  stroke-width: 3;
+}
+.app[data-appearance="geometry"]
+  :not(.editing)
+  .card:is(.core, .processor, .companion, .storage, .research, .amplifier, .synth, .capacitor)
+  .handle
+  .badge {
+  display: none;
+}
+.app[data-appearance="geometry"] .card .handle h2 {
+  letter-spacing: 0.025em;
+}
+.app[data-appearance="geometry"] .card .handle {
+  gap: 7px;
+}
+.app[data-appearance="geometry"] .card .between:has(> .glyph) {
+  justify-content: flex-start;
+  gap: 12px;
+}
+.app[data-appearance="geometry"] .card.capacitor .between b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.app[data-appearance="geometry"] .card .handle .mk {
+  font-variant-numeric: tabular-nums;
+}
+.app[data-appearance="geometry"] .card .count {
+  font-variant-numeric: tabular-nums;
+}
+.app[data-appearance="geometry"] .card .count strong {
+  letter-spacing: -0.035em;
+}
+.app[data-appearance="geometry"] .card .artButton {
+  width: 39%;
+}
+.app[data-appearance="geometry"] .power {
+  right: 3%;
+  bottom: 4%;
+}
+.app.normal:not(.reduced) .card .glyph:not(.glyphMini) .geoHigh {
+  animation-name: geoHighScan;
+}
+@keyframes geoHighScan {
+  0%,
+  100% {
+    opacity: 0.7;
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+}

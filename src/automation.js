@@ -111,9 +111,10 @@ function reconstruct(g) {
 function infiniteCost(g) {
   return Math.min(stats(g).dataCap, Math.round(100000 * (1 + g.infinite) ** 1.6));
 }
-function simulate(hours, minutes = 30, end = Date.now()) {
+function simulate(hours, minutes = 30, end = Date.now(), overflow = false) {
   const start = end - hours * 3600000;
-  let g = fresh(start),
+  let g = { ...fresh(start), overflow },
+    fullBefore = 0,
     starved = 0,
     full = 0,
     waiting = 0,
@@ -142,7 +143,10 @@ function simulate(hours, minutes = 30, end = Date.now()) {
       night: g.tech.includes(80),
       balance: g.tech.includes(78),
     };
-    if (g.data >= stats(g).dataCap) full++;
+    if (g.data >= stats(g).dataCap) {
+      full++;
+      if (!finished) fullBefore++;
+    }
   }
-  return { game: g, starved, full, waiting, finished };
+  return { game: g, starved, full, fullBefore, waiting, finished };
 }

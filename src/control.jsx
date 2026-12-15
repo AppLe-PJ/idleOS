@@ -83,6 +83,30 @@ function Control({ g }) {
         最近離線 {Math.round(g.lastAway / 60)} 分 · 折算生產 {Math.round(g.lastEffective / 60)} 分
       </p>
       <small>第一小時全速，之後逐漸遞減。研究及專注依實際時間完成。</small>
+      <div className="row">
+        <div className="spacer">
+          溢出轉換
+          <small>
+            {g.tech.length === techs.length
+              ? "本輪回收 " +
+                g.recovered +
+                " 結晶 · 下一顆 " +
+                Math.floor((100 * g.surplus) / balance.overflowSeconds) +
+                "%"
+              : "完成全部研究後開放"}
+          </small>
+        </div>
+        <Op
+          name="溢出轉換"
+          on={g.overflow}
+          disabled={g.tech.length !== techs.length}
+          click={() => patchGame({ overflow: !g.overflow })}
+        />
+      </div>
+      <small>
+        資料滿倉後，運轉中的處理器按正常耗能從即時發電回收溢出資料。需接通合成器兩條輸入，每秒最多回收
+        1 份，每 {balance.overflowSeconds.toLocaleString()} 份換 1 結晶。離線依有效生產時間計算。
+      </small>
       {!!m.convert && (
         <button
           className="wide soft"
@@ -92,7 +116,10 @@ function Control({ g }) {
           折射鏡 · 3 結晶換取至多 5,000 資料
         </button>
       )}
-      <h3>系統重構 · {g.cycles} 次</h3>
+      <h3 className="line">
+        <GeometricOnly kind="rebuild" extra={confirm ? "geoScatter" : ""} />
+        系統重構 · {g.cycles} 次
+      </h3>
       <p>
         永久產能 +{Math.round(g.permanent * 100)}% · 研究滿 {balance.prestigeAt} 項可重構
       </p>

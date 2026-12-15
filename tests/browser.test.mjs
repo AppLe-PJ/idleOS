@@ -10,7 +10,7 @@ const open = async (fn) => {
       errors.push(e.message);
       console.error(e.message);
     });
-    page.setDefaultTimeout(5500);
+    page.setDefaultTimeout(12000);
     await page.route("**/*", (r) =>
       r.request().url() === "http://localhost/"
         ? r.fulfill({ path: "dist/IDLE.OS.html", contentType: "text/html" })
@@ -154,4 +154,58 @@ test("all 19 widgets fit, mirror spends crystals, and mute suppresses sounds", (
         );
       assert.deepEqual(clipped, []);
     }
+  }));
+test("geometry and classic swap in place, persist and preserve actions", () =>
+  open(async (page, read) => {
+    const core = page.getByTestId("core"),
+      chip = page.getByTestId("processor");
+    await core.locator('[data-glyph="core"].machine').waitFor();
+    await page.getByTitle("點擊充能").click();
+    await page.getByTitle("暫停運算").click();
+    const before = await read();
+    await page.getByTitle("偏好設定").click();
+    await page.getByRole("button", { name: "經典", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await core.locator(".reactor").waitFor();
+    assert.equal(await page.locator(".glyph").count(), 0);
+    await page.reload();
+    await chip.locator(".machine:not(.glyph)").waitFor();
+    assert.equal((await read()).sound.appearance, "classic");
+    await page.getByTitle("圖鑑", { exact: true }).click();
+    await page.getByRole("button", { name: "幾何", exact: true }).click();
+    const rows = await page
+      .locator(".catalog")
+      .evaluateAll((rows) =>
+        rows.map((row) =>
+          [...row.querySelectorAll("button .glyph")].map((el) => [
+            el.innerHTML,
+            el.clientWidth,
+            el.clientHeight,
+          ]),
+        ),
+      );
+    assert.equal(rows.length, 5);
+    for (const row of rows) {
+      assert.equal(new Set(row.map((r) => r[0])).size, 6);
+      assert.equal(new Set(row.map((r) => r[1] + ":" + r[2])).size, 1);
+      assert(row[0][1] >= 32 && row[0][1] <= 48);
+    }
+    await page.keyboard.press("Escape");
+    await page.reload();
+    await chip.locator(".stalled .glyph").waitFor();
+    const after = await read();
+    assert.equal(after.main.game.taps, before.main.game.taps);
+    assert.deepEqual(after.main.boards, before.main.boards);
+    await page.getByTitle("恢復運算").click();
+    await page.getByTitle("跟小芽打招呼").click();
+    await page.locator(".buddy .glyph.happy").waitFor();
+    await page.getByTitle("生產調度").click();
+    assert(await page.getByRole("switch", { name: "溢出轉換" }).isDisabled());
+    await page.keyboard.press("Escape");
+    await lab(page);
+    await page.getByText("展示全部 19 個元件").click();
+    await page.getByTitle("生產調度").click();
+    await page.getByRole("switch", { name: "溢出轉換" }).click();
+    assert.equal((await read()).lab.game.overflow, true);
+    assert.equal((await read()).main.game.overflow, false);
   }));

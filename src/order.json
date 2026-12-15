@@ -11,6 +11,7 @@
   "growth.js",
   "store.js",
   "vendor/icons.js",
+  "geometry.jsx",
   "preview.jsx",
   "tools.js",
   "devices.js",

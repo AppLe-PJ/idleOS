@@ -266,3 +266,94 @@ test("level cap, endless research and legacy unlocks survive reconstruction", ()
   assert(stats(reset).input > stats(fresh(0)).input);
   assert.equal(reconstruct(fresh(0)).cycles, 0);
 });
+test("overflow requires full research, power, data, processor and both synth links", () => {
+  const seed = {
+    ...fresh(0),
+    tech: all,
+    overflow: true,
+    core: 100,
+    processor: 100,
+    storage: 100,
+    surplus: 21599,
+  };
+  const s = stats(seed),
+    full = { ...seed, data: s.dataCap };
+  const result = advance(full, 1000);
+  assert.equal(result.crystals, 1);
+  assert.equal(result.recovered, 1);
+  assert.equal(result.surplus, 0);
+  assert.equal(result.data, s.dataCap);
+  assert.equal(result.energy, seed.energy + s.input - s.price);
+  for (const change of [
+    { overflow: false },
+    { tech: all.slice(0, -1) },
+    { paused: true },
+    { mix: 0 },
+    { data: 0 },
+    ...[0, 1, 2, 6, 7].map((idx) => ({
+      automatic: false,
+      links: seed.links.map((_, i) => i !== idx),
+    })),
+  ]) {
+    const g = advance({ ...full, ...change }, 1000);
+    assert.equal(g.crystals, 0);
+    assert.equal(g.surplus, 21599);
+  }
+  const half = { ...full, data: full.data - s.rate / 2, surplus: 0 };
+  assert.equal(advance(half, 1000).surplus, 0.5);
+  const low = { ...full, core: 1, energy: 0, surplus: 0 };
+  low.data -= (stats(low).input / stats(low).price) * 2;
+  const slow = advance(low, 3000);
+  assert(Math.abs(slow.surplus - 1) < 0.00001);
+  assert(reply("回收", slow).includes("結晶"));
+  const offline = advance({ ...full, surplus: 0 }, 86400000);
+  assert.equal(offline.crystals, Math.floor(effective(full, 86400) / 21600));
+  assert.equal(reconstruct(result).overflow, false);
+});
+test("overflow cadence comparison against the three V0.3.0 baselines", () => {
+  for (const [m, expected, before, after, n] of [
+    [5, 460, 242, 2222, 30],
+    [30, 476.5, 40, 347, 28],
+    [240, 660, 4, 7, 4],
+  ]) {
+    const off = simulate(720, m, 1800000000000),
+      on = simulate(720, m, 1800000000000, true);
+    for (const run of [on, off]) {
+      assert.equal(run.finished, expected);
+      assert.equal(run.fullBefore, before);
+      assert.equal(run.full - run.fullBefore, after);
+    }
+    assert.deepEqual(on.game.tech, off.game.tech);
+    assert.equal(on.game.recovered, n);
+    assert.equal(on.game.crystals - off.game.crystals, n);
+    console.log({ minutes: m, before, after, extra: n });
+  }
+});
+test("V0.3.0 profile gains only default fields, including independent overflow settings", () => {
+  const profile = () => ({
+    game: {
+      ...fresh(10),
+      tech: all,
+      skins: { processor: 4 },
+      surplus: undefined,
+      overflow: undefined,
+      recovered: undefined,
+    },
+    boards: { full: {}, desk: {} },
+    tools: { note: "test", tasks: [] },
+  });
+  const s = migrate(
+    JSON.stringify({ version: 3, main: profile(), lab: profile(), sound: { hue: 58, mute: true } }),
+  );
+  assert.equal(s.sound.appearance, "geometry");
+  assert.equal(s.sound.hue, 58);
+  assert.equal(s.sound.mute, true);
+  for (const slot of [s.main, s.lab]) {
+    assert.equal(slot.game.overflow, false);
+    assert.equal(slot.game.surplus, 0);
+    assert.equal(slot.game.recovered, 0);
+    assert.deepEqual(slot.game.tech, all);
+    assert.equal(slot.game.skins.processor, 4);
+    assert.equal(slot.tools.note, "test");
+  }
+});

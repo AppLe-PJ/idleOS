@@ -10,7 +10,12 @@ function App() {
       (settings({ mode: b ? "full" : "desk" }), x(!1));
     };
   return c.jsxs("div", {
-    style: { zoom: a.sound.scale / 100, "--zoom": a.sound.scale / 100, "--tone": a.sound.hue },
+    style: {
+      zoom: a.sound.scale / 100,
+      "--zoom": a.sound.scale / 100,
+      "--tone": a.sound.hue,
+    },
+    "data-appearance": a.sound.appearance,
     "data-density": a.sound.density,
     className:
       a.mode + (a.sound.reduced ? " reduced " : " ") + a.power + " app" + (we ? " native" : ""),
@@ -62,7 +67,12 @@ function App() {
               ],
             }),
           c.jsx("span", { className: "spacer", "data-tauri-drag-region": !0 }),
-          r && c.jsx("button", { className: "lab", onClick: () => g("lab"), children: "DEV" }),
+          r &&
+            c.jsx("button", {
+              className: "lab",
+              onClick: () => g("lab"),
+              children: "DEV",
+            }),
           b &&
             c.jsxs(c.Fragment, {
               children: [
@@ -152,7 +162,14 @@ function App() {
                   className: "tool",
                   title: "生產調度",
                   onClick: () => g("control"),
-                  children: [c.jsx(Xy, { size: 17 }), c.jsx("span", { children: "調度" })],
+                  children: [
+                    c.jsx(StyledIcon, {
+                      kind: "automation",
+                      classic: Xy,
+                      size: 17,
+                    }),
+                    c.jsx("span", { children: "調度" }),
+                  ],
                 }),
                 c.jsxs("button", {
                   className: "tool",
@@ -160,7 +177,9 @@ function App() {
                   onClick: () => g("links"),
                   children: [
                     c.jsx(p3, { size: 17 }),
-                    c.jsxs("span", { children: [f.automatic ? "自動" : "手動", "連接"] }),
+                    c.jsxs("span", {
+                      children: [f.automatic ? "自動" : "手動", "連接"],
+                    }),
                   ],
                 }),
                 c.jsxs("button", {
@@ -191,14 +210,22 @@ function App() {
             c.jsxs("footer", {
               children: [
                 c.jsx("small", { children: we ? "Windows" : "網頁版" }),
-                c.jsxs("span", { children: [c.jsx(bs, {}), "CPU ", ho(m.cpu)] }),
-                c.jsxs("span", { children: [c.jsx(RS, {}), "RAM ", ho(m.ram)] }),
+                c.jsxs("span", {
+                  children: [c.jsx(bs, {}), "CPU ", ho(m.cpu)],
+                }),
+                c.jsxs("span", {
+                  children: [c.jsx(RS, {}), "RAM ", ho(m.ram)],
+                }),
                 a.power !== "normal" &&
                   c.jsx("span", {
                     children:
                       a.power === "eco"
-                        ? c.jsxs(c.Fragment, { children: [c.jsx(ES, {}), "低耗能"] })
-                        : c.jsxs(c.Fragment, { children: [c.jsx(pS, {}), "遊戲模式"] }),
+                        ? c.jsxs(c.Fragment, {
+                            children: [c.jsx(ES, {}), "低耗能"],
+                          })
+                        : c.jsxs(c.Fragment, {
+                            children: [c.jsx(pS, {}), "遊戲模式"],
+                          }),
                   }),
                 c.jsx("span", { className: "spacer" }),
                 c.jsxs("button", {
@@ -232,7 +259,10 @@ loadSave()
         c.jsxs("main", {
           children: [
             "無法開啟存檔，已保留原檔。請檢查儲存權限與版本。",
-            c.jsx("button", { onClick: () => location.reload(), children: "重試" }),
+            c.jsx("button", {
+              onClick: () => location.reload(),
+              children: "重試",
+            }),
             c.jsx("button", { onClick: () => we?.destroy(), children: "關閉" }),
           ],
         }),

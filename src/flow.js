@@ -13,10 +13,12 @@ function routeFor(a, i) {
 }
 function flow(a) {
   const i = stats(a),
-    r = i.output * i.price,
+    r = (i.output + i.recycling) * i.price,
     o = a.energy >= i.energyCap ? Math.max(0, i.input - r) : 0,
     f = a.tech.includes(18) && online(a, 3) && a.charge < i.reserve ? o : 0;
-  return [i.input - o + f, r, i.output, f, 0, 0, 0, 0].map((m, p) => (online(a, p) ? m : 0));
+  return [i.input - o + f, r, i.output + i.recycling, f, 0, 0, i.recycling, 0].map((m, p) =>
+    online(a, p) ? m : 0,
+  );
 }
 const Fi = {
     core: [18, 28, nu, "核心"],
@@ -47,7 +49,7 @@ function Flow({ g: a }) {
     v = {
       core: g(h.input),
       energy: fmt(a.energy) + " / " + fmt(h.energyCap),
-      processor: a.paused ? "已暫停" : g(h.output),
+      processor: a.paused ? "已暫停" : h.recycling ? "回收 " + g(h.recycling) : g(h.output),
       data: fmt(a.data) + " / " + fmt(h.dataCap),
       capacitor: fmt(a.charge) + " / " + h.reserve,
       amplifier: p(5) ? "待研究" : a.ampUntil > a.at ? "運轉中" : "待機",
@@ -167,7 +169,10 @@ function Flow({ g: a }) {
                   className: "flowNode",
                   style: { left: E, top: A },
                   children: [
-                    c.jsxs("b", { className: "line", children: [c.jsx(_, { size: 16 }), j] }),
+                    c.jsxs("b", {
+                      className: "line",
+                      children: [c.jsx(StyledIcon, { kind: z, classic: _ }), j],
+                    }),
                     c.jsx("small", { children: v[z] }),
                   ],
                 },
@@ -179,7 +184,10 @@ function Flow({ g: a }) {
         }),
       }),
       b.length > 0 &&
-        c.jsxs("p", { className: "line warn", children: [c.jsx(Px, { size: 15 }), b.join(" · ")] }),
+        c.jsxs("p", {
+          className: "line warn",
+          children: [c.jsx(Px, { size: 15 }), b.join(" · ")],
+        }),
       c.jsx("div", {
         className: "routeList",
         children: routes.map((z, E) =>

@@ -65,6 +65,9 @@ function fresh(a) {
     data: 10,
     flower: -1,
     crystals: 0,
+    overflow: false,
+    recovered: 0,
+    surplus: 0,
     charge: 0,
     ampUntil: 0,
     mix: 100,
@@ -130,6 +133,12 @@ function stats(g) {
       : 0;
   const rate =
     g.policy.balance && m.balance ? Math.min(raw, (input * (1 - g.reservePct / 100)) / price) : raw;
+  // Once the store fills, at most one data unit per second can feed the synthesizer.
+  // Never draw reserve energy or compete with regular production.
+  const recycleRate =
+    g.overflow && g.tech.length === techs.length && online(g, 6) && online(g, 7)
+      ? Math.min(1, rate, input / price)
+      : 0;
   const output = g.data >= dataCap ? 0 : g.energy < 1e-6 ? Math.min(input / price, rate) : rate;
   return {
     reserve: (g.tech.includes(7) ? 900 : 300) + m.charge,
@@ -138,21 +147,39 @@ function stats(g) {
     input,
     rate,
     price,
+    recycleRate,
+    recycling: g.data >= dataCap ? recycleRate : 0,
     output,
   };
 }
 function produce(a, i, r) {
-  const { reserve: o, input: f, price: h, rate: m, energyCap: p, dataCap: g } = stats(a),
+  const {
+      reserve: o,
+      input: f,
+      price: h,
+      rate: m,
+      energyCap: p,
+      dataCap: g,
+      recycleRate,
+    } = stats(a),
     v = a.energy + f * r,
     x = Math.min(m * r, v / h, g - a.data);
+  // In an energy-limited interval the processor reaches the cap later than x / m.
+  const filledAt = recycleRate && a.data + x >= g ? Math.max(x / m, (x * h - a.energy) / f) : r;
+  const extra = Math.max(0, r - filledAt) * recycleRate;
+  const remaining = v - (x + extra) * h;
+  const spare = Math.max(0, remaining - p);
+  const charge = a.tech.includes(18) && online(a, 3) ? Math.min(o, a.charge + spare) : a.charge;
+  const surplus = a.surplus + extra;
+  const recovered = Math.floor(surplus / balance.overflowSeconds);
   return {
     ...a,
     at: i,
-    charge:
-      a.tech.includes(18) && online(a, 3)
-        ? Math.min(o, a.charge + Math.max(0, v - x * h - p))
-        : a.charge,
-    energy: Math.min(p, Math.max(0, v - x * h)),
+    charge,
+    recovered: a.recovered + recovered,
+    crystals: a.crystals + recovered,
+    surplus: surplus % balance.overflowSeconds,
+    energy: Math.min(p, Math.max(0, remaining)),
     data: a.data + x,
   };
 }

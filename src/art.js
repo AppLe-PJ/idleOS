@@ -1,4 +1,9 @@
 function EngineArt({ level: a }) {
+  if (useApp().save.sound.appearance === "geometry")
+    return c.jsx(Glyph, { kind: "storage", level: a });
+  return c.jsx(ClassicEngineArt, { level: a });
+}
+function ClassicEngineArt({ level: a }) {
   const i = k.useId(),
     [r, o, f] = ["#f5fcff", "#a9bfdc", "#456585"],
     h = (m) => "url(#" + i + m + ")";
@@ -43,7 +48,13 @@ function EngineArt({ level: a }) {
           }),
         ],
       }),
-      c.jsx("ellipse", { cx: "90", cy: "120", rx: "87", ry: "29", fill: h("shadow") }),
+      c.jsx("ellipse", {
+        cx: "90",
+        cy: "120",
+        rx: "87",
+        ry: "29",
+        fill: h("shadow"),
+      }),
       Array.from({ length: a + 1 }, (m, p) => a - p).map((m) =>
         c.jsx(
           "g",
@@ -98,6 +109,16 @@ function EngineArt({ level: a }) {
   });
 }
 function Sprout({ mood: a, level: i = 1 }) {
+  if (useApp().save.sound.appearance === "geometry")
+    return c.jsx(Glyph, {
+      kind: "companion",
+      level: i,
+      mood: a,
+      extra: "sprout " + a,
+    });
+  return c.jsx(ClassicSprout, { level: i, mood: a });
+}
+function ClassicSprout({ mood: a, level: i = 1 }) {
   return c.jsxs("svg", {
     className: "sprout " + a,
     viewBox: "0 0 210 142",
@@ -131,19 +152,33 @@ function Sprout({ mood: a, level: i = 1 }) {
             id: "shade",
             children: [
               c.jsx("stop", { stopColor: "#7b9baf", stopOpacity: ".4" }),
-              c.jsx("stop", { offset: "1", stopColor: "#87a4b7", stopOpacity: "0" }),
+              c.jsx("stop", {
+                offset: "1",
+                stopColor: "#87a4b7",
+                stopOpacity: "0",
+              }),
             ],
           }),
           c.jsxs("radialGradient", {
             id: "blush",
             children: [
               c.jsx("stop", { stopColor: "#ffaca7" }),
-              c.jsx("stop", { offset: "1", stopColor: "#ffbfbc", stopOpacity: "0" }),
+              c.jsx("stop", {
+                offset: "1",
+                stopColor: "#ffbfbc",
+                stopOpacity: "0",
+              }),
             ],
           }),
         ],
       }),
-      c.jsx("ellipse", { cx: "105", cy: "131", rx: "57", ry: "10", fill: "url(#shade)" }),
+      c.jsx("ellipse", {
+        cx: "105",
+        cy: "131",
+        rx: "57",
+        ry: "10",
+        fill: "url(#shade)",
+      }),
       c.jsxs("g", {
         className: "bob",
         children: [
@@ -210,12 +245,31 @@ function Sprout({ mood: a, level: i = 1 }) {
                   d: "M68 103Q105 119 142 103L139 115Q105 126 71 115Z",
                   fill: "url(#leaf)",
                 }),
-                c.jsx("path", { d: "M94 112l11-8 11 8-11 11Z", fill: "#ffc460", stroke: "white" }),
-                c.jsx("path", { d: "M102 31Q72 43 65 25Q83 19 102 31", fill: "url(#leaf)" }),
+                c.jsx("path", {
+                  d: "M94 112l11-8 11 8-11 11Z",
+                  fill: "#ffc460",
+                  stroke: "white",
+                }),
+                c.jsx("path", {
+                  d: "M102 31Q72 43 65 25Q83 19 102 31",
+                  fill: "url(#leaf)",
+                }),
               ],
             }),
-          c.jsx("ellipse", { cx: "80", cy: "88", rx: "11", ry: "6", fill: "url(#blush)" }),
-          c.jsx("ellipse", { cx: "130", cy: "88", rx: "11", ry: "6", fill: "url(#blush)" }),
+          c.jsx("ellipse", {
+            cx: "80",
+            cy: "88",
+            rx: "11",
+            ry: "6",
+            fill: "url(#blush)",
+          }),
+          c.jsx("ellipse", {
+            cx: "130",
+            cy: "88",
+            rx: "11",
+            ry: "6",
+            fill: "url(#blush)",
+          }),
           c.jsxs("g", {
             stroke: "#242d3c",
             strokeWidth: "3",
@@ -230,11 +284,25 @@ function Sprout({ mood: a, level: i = 1 }) {
                       className: "blink",
                       fill: "#242d3c",
                       children: [
-                        c.jsx("rect", { x: "84", y: "72", width: "5", height: "10", rx: "3" }),
-                        c.jsx("rect", { x: "121", y: "72", width: "5", height: "10", rx: "3" }),
+                        c.jsx("rect", {
+                          x: "84",
+                          y: "72",
+                          width: "5",
+                          height: "10",
+                          rx: "3",
+                        }),
+                        c.jsx("rect", {
+                          x: "121",
+                          y: "72",
+                          width: "5",
+                          height: "10",
+                          rx: "3",
+                        }),
                       ],
                     }),
-              c.jsx("path", { d: a === "focused" ? "M102 87h6" : "M100 86q5 7 10 0" }),
+              c.jsx("path", {
+                d: a === "focused" ? "M102 87h6" : "M100 86q5 7 10 0",
+              }),
             ],
           }),
         ],
@@ -242,7 +310,9 @@ function Sprout({ mood: a, level: i = 1 }) {
       c.jsxs("g", {
         fill: "#f6c768",
         children: [
-          c.jsx("path", { d: "M35 51q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11" }),
+          c.jsx("path", {
+            d: "M35 51q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11",
+          }),
           c.jsx("path", { d: "M171 79q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8" }),
         ],
       }),

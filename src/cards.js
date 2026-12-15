@@ -23,7 +23,10 @@ const ni = {
   R3 = [Zd, bs, tg, BS, US, xo];
 function Wd({ id: a }) {
   const i = O3[a];
-  return c.jsx("span", { className: "badge " + a, children: c.jsx(i, { size: 19 }) });
+  return c.jsx("span", {
+    className: "badge " + a,
+    children: c.jsx(StyledIcon, { kind: a, classic: i, size: 19 }),
+  });
 }
 function Card({ id: a, g: i, edit: r, open: o, sample: f }) {
   const [h, m] = k.useState(!1),
@@ -43,14 +46,25 @@ function Card({ id: a, g: i, edit: r, open: o, sample: f }) {
               className: "status",
               children: [
                 c.jsx("i", {}),
-                { idle: "陪伴中", focused: "專注中", sleepy: "休息中", happy: "好開心" }[mood(i)],
+                {
+                  idle: "陪伴中",
+                  focused: "專注中",
+                  sleepy: "休息中",
+                  happy: "好開心",
+                }[mood(i)],
               ],
             }),
           a === "research" &&
-            c.jsxs("span", { className: "lv", children: [i.tech.length, " / ", techs.length] }),
+            c.jsxs("span", {
+              className: "lv",
+              children: [i.tech.length, " / ", techs.length],
+            }),
           c.jsx("span", { className: "spacer" }),
           devices.includes(a) &&
-            c.jsxs("small", { className: "mk", children: ["MK.", marks[look(i, a) - 1]] }),
+            c.jsxs("small", {
+              className: "mk",
+              children: ["MK.", marks[look(i, a) - 1]],
+            }),
           r
             ? c.jsxs(c.Fragment, {
                 children: [
@@ -130,7 +144,12 @@ function Card({ id: a, g: i, edit: r, open: o, sample: f }) {
           children: [
             c.jsxs("div", {
               className: "flexbody",
-              children: [c.jsx("strong", { children: "2×" }), "能源與運算速度加倍 30 秒"],
+              children: [
+                c.jsxs("strong", {
+                  children: [c.jsx(GeometricOnly, { kind: "pulse" }), "2×"],
+                }),
+                "能源與運算速度加倍 30 秒",
+              ],
             }),
             c.jsx("button", {
               className: "cta",
@@ -193,7 +212,10 @@ function Producer({ g: a, unit: i }) {
           c.jsxs("div", {
             className: "count",
             children: [
-              c.jsx("strong", { className: fmt(h).length > 5 ? "long" : "", children: fmt(h) }),
+              c.jsx("strong", {
+                className: fmt(h).length > 5 ? "long" : "",
+                children: fmt(h),
+              }),
               c.jsx("div", {
                 className: "rate",
                 children:
@@ -202,14 +224,16 @@ function Producer({ g: a, unit: i }) {
                         children: [c.jsx(Ox, { size: 17 }), "+", +f.toFixed(2), " /s"],
                       })
                     : h >= m
-                      ? "已滿載"
+                      ? r.recycling
+                        ? "回收 " + +r.recycling.toFixed(2) + " /s"
+                        : "已滿載"
                       : "已暫停",
               }),
             ],
           }),
           c.jsx("button", {
             title: o ? (a.paused ? "恢復運算" : "暫停運算") : "點擊充能",
-            className: "artButton " + (f ? "" : "stalled"),
+            className: "artButton " + (f || r.recycling ? "" : "stalled"),
             onClick: () => dispatch({ type: o ? "pause" : "tap" }),
             children: o
               ? c.jsxs(c.Fragment, {
@@ -233,9 +257,13 @@ function Producer({ g: a, unit: i }) {
       c.jsxs("div", {
         className: "meta",
         children: [
-          c.jsxs("span", { children: [o ? "資料" : "能源", " ", Math.floor((100 * h) / m), "%"] }),
+          c.jsxs("span", {
+            children: [o ? "資料" : "能源", " ", Math.floor((100 * h) / m), "%"],
+          }),
           c.jsx("span", {
-            children: o ? "消耗 " + +(r.output * r.price).toFixed(2) + " 能源/s" : "容量 " + fmt(m),
+            children: o
+              ? "消耗 " + +((r.output + r.recycling) * r.price).toFixed(2) + " 能源/s"
+              : "容量 " + fmt(m),
           }),
         ],
       }),
@@ -324,8 +352,14 @@ function Companion({ g: a }) {
             onClick: () => f(i ? "下一步" : "嗨"),
             children: [
               a.flower >= 0 &&
-                c.jsx("span", { className: "blossom", children: c.jsx(gg, { index: a.flower }) }),
-              c.jsx(Sprout, { level: look(a, "companion"), mood: i ? "happy" : mood(a) }),
+                c.jsx("span", {
+                  className: "blossom",
+                  children: c.jsx(gg, { index: a.flower }),
+                }),
+              c.jsx(Sprout, {
+                level: look(a, "companion"),
+                mood: i ? "happy" : mood(a),
+              }),
             ],
           }),
           c.jsx("div", { "aria-live": "polite", children: i || advice(a) }),
@@ -351,6 +385,7 @@ function Companion({ g: a }) {
   });
 }
 function Study({ g: a, open: i }) {
+  const geo = useApp().save.sound.appearance === "geometry";
   const r = a.job?.id ?? techs.findIndex((m, p) => available(a, p)),
     o = techs[r],
     f = R3[r] ?? (o ? bo : Da),
@@ -361,7 +396,7 @@ function Study({ g: a, open: i }) {
         className: "study line",
         children: [
           c.jsx("span", {
-            className: "researchDial phase" + look(a, "research"),
+            className: geo ? "researchDial geoDial" : "researchDial phase" + look(a, "research"),
             style: {
               background:
                 "conic-gradient(var(--fill) " +
@@ -372,8 +407,9 @@ function Study({ g: a, open: i }) {
                     : 100) +
                 "%,#eeeaf8 0)",
             },
-            children:
-              look(a, "research") === 1
+            children: geo
+              ? c.jsx(Glyph, { kind: "research", level: look(a, "research") })
+              : look(a, "research") === 1
                 ? c.jsx(f, { size: 22 })
                 : look(a, "research") === 2
                   ? c.jsx(tg, { size: 22 })
@@ -420,7 +456,11 @@ function Clock({ g: a, open: i }) {
           c.jsx("small", {
             children: f
               ? (o.end ? "專注中" : "已暫停") + " · " + m
-              : r.toLocaleDateString("zh-TW", { month: "long", day: "numeric", weekday: "long" }),
+              : r.toLocaleDateString("zh-TW", {
+                  month: "long",
+                  day: "numeric",
+                  weekday: "long",
+                }),
           }),
         ],
       }),
@@ -429,7 +469,12 @@ function Clock({ g: a, open: i }) {
         children: [
           c.jsxs("button", {
             onClick: () => i("timer"),
-            children: [c.jsx(c3, { size: 15 }), o.minutes, " 分", c.jsx($x, { size: 15 })],
+            children: [
+              c.jsx(StyledIcon, { kind: "clock", classic: c3, size: 15 }),
+              o.minutes,
+              " 分",
+              c.jsx($x, { size: 15 }),
+            ],
           }),
           c.jsx("span", { className: "spacer" }),
           f &&

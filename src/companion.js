@@ -12,7 +12,11 @@ function advice(a) {
   if (a.paused || !a.mix) return "處理器休息中，能源會先存起來。";
   if (!i.input || !i.rate) return "線路斷開了，去看看連接設定吧！";
   if (a.timer.end) return "我會安靜陪你，專心做眼前的事吧。";
-  if (a.energy >= i.energyCap || a.data >= i.dataCap) return "倉庫滿了，要不要擴充空間？";
+  if (i.recycling) return "正在回收溢出資料，本輪已換到 " + a.recovered + " 顆結晶。";
+  if (a.data >= i.dataCap && a.tech.length === techs.length)
+    return a.overflow ? "檢查一下合成器的兩條輸入吧。" : "資料滿了，可到調度開啟溢出轉換。";
+  if (a.storage < maxLevel && (a.energy >= i.energyCap || a.data >= i.dataCap))
+    return "倉庫滿了，要不要擴充空間？";
   if (a.energy < 1 && i.output < i.rate) return "能源不太夠，先升級核心吧！";
   if (a.job)
     return (
@@ -26,6 +30,16 @@ function advice(a) {
   return r >= 0 ? "可以研究「" + techs[r].name + "」了！" : "今天也一起，慢慢累積能量吧！";
 }
 function reply(a, i) {
+  if (/溢出|回收/.test(a))
+    return i.tech.length < techs.length
+      ? "完成所有研究後，可在調度開啟溢出轉換。"
+      : i.overflow
+        ? "這輪已回收 " +
+          i.recovered +
+          " 顆結晶，下一顆進度 " +
+          Math.floor((100 * i.surplus) / balance.overflowSeconds) +
+          "%。"
+        : "調度裡可以把溢出資料換成結晶。";
   if (i.tech.includes(90) && /星|宇宙/.test(a))
     return i.rareCount
       ? "一起看過 " + i.rareCount + " 次星潮了！"

@@ -29,7 +29,10 @@ function G3({ g: a, open: i }) {
     className: "goal",
     onClick: i,
     children: [
-      c.jsx("span", { className: "rosette", children: c.jsx(lg, { size: 22 }) }),
+      c.jsx("span", {
+        className: "rosette",
+        children: c.jsx(lg, { size: 22 }),
+      }),
       c.jsxs("div", {
         children: [c.jsx("small", { children: "成長目標" }), c.jsx("b", { children: o })],
       }),
@@ -132,9 +135,14 @@ function Journal({ g: a }) {
         onClick: () => dispatch({ type: "plant" }),
         children: ["培育", od[a.blooms % 6], " · ", seedCost(a), " 結晶"],
       }),
-      c.jsx("small", { children: "用合成器製作結晶。每次開花，小芽成長 +3。每季培育費增加 2。" }),
+      c.jsx("small", {
+        children: "用合成器製作結晶。每次開花，小芽成長 +3。每季培育費增加 2。",
+      }),
       c.jsx("h3", { children: "設備圖鑑" }),
-      c.jsx("small", { children: "點選收藏固定外觀，再點一次恢復自動進化。能力維持原等級。" }),
+      c.jsx("small", {
+        children: "點選收藏固定外觀，再點一次恢復自動進化。能力維持原等級。",
+      }),
+      c.jsx(AppearanceSwitch, {}),
       devices.map((r, o) =>
         c.jsxs(
           "div",
@@ -142,7 +150,10 @@ function Journal({ g: a }) {
             className: "row catalog",
             children: [
               c.jsx(Wd, { id: r }),
-              c.jsxs("b", { className: "spacer", children: [ni[r], " · ", progress(a, r)] }),
+              c.jsxs("b", {
+                className: "spacer",
+                children: [ni[r], " · ", progress(a, r)],
+              }),
               marks.map((f, h) =>
                 c.jsxs(
                   "button",
@@ -151,10 +162,19 @@ function Journal({ g: a }) {
                     disabled: h >= ownedTier(a, r),
                     "aria-pressed": look(a, r) === h + 1,
                     onClick: () =>
-                      patchGame({ skins: { ...a.skins, [r]: a.skins[r] === h + 1 ? 0 : h + 1 } }),
+                      patchGame({
+                        skins: {
+                          ...a.skins,
+                          [r]: a.skins[r] === h + 1 ? 0 : h + 1,
+                        },
+                      }),
                     className: h < ownedTier(a, r) ? "learned" : "locked",
                     children: [
-                      X3[o][h],
+                      c.jsx(CatalogIcon, {
+                        kind: r,
+                        level: h + 1,
+                        label: X3[o][h],
+                      }),
                       c.jsx("small", {
                         children:
                           h < ownedTier(a, r)

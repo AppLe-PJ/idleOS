@@ -22,6 +22,8 @@ function DisplaySettings({ prefs }) {
     workspace = slot.tools.workspace;
   return (
     <>
+      <p>設備外觀</p>
+      <AppearanceSwitch />
       {group("scale", "介面縮放", [75, 85, 100, 115, 125])}
       {group("density", "介面密度", [0, 1, 2], ["緊湊", "標準", "舒適"])}
       {group("hue", "玻璃主題", [211, 159, 267, 28], ["瓷白", "薄荷", "暮紫", "杏桃"])}
@@ -40,7 +42,13 @@ function DisplaySettings({ prefs }) {
       <div className="seg">
         <button
           onClick={() => {
-            saveTools({ workspace: { boards: slot.boards, mode: save.mode, power: save.power } });
+            saveTools({
+              workspace: {
+                boards: slot.boards,
+                mode: save.mode,
+                power: save.power,
+              },
+            });
             toast("已保存預設");
           }}
         >
