@@ -1,0 +1,136 @@
+const _3 = {
+    capacitor: "電容",
+    mixer: "能源分配",
+    signal: "訊號",
+    amplifier: "增幅器",
+    synth: "合成器",
+  },
+  z3 = { capacitor: Zd, mixer: Ux, signal: sg, amplifier: $p, synth: vo };
+function Modules({ id: a, g: i }) {
+  const { save: r } = useApp(),
+    o = stats(i);
+  switch (a) {
+    case "capacitor":
+      return c.jsxs(c.Fragment, {
+        children: [
+          c.jsxs("div", {
+            className: "line between",
+            children: [
+              c.jsx("div", {
+                className: "battery",
+                children: Array.from({ length: 12 }, (f, h) =>
+                  c.jsx("i", { className: i.charge * 12 > o.reserve * h ? "lit" : "" }, h),
+                ),
+              }),
+              c.jsxs("b", {
+                children: [fmt(i.charge), " ", c.jsxs("small", { children: ["/ ", o.reserve] })],
+              }),
+            ],
+          }),
+          c.jsxs("div", {
+            className: "pair",
+            children: [
+              c.jsxs("button", {
+                title: "最多存入 100 能源",
+                disabled: !online(i, 3) || !i.energy || i.charge >= o.reserve,
+                onClick: () => dispatch({ type: "charge" }),
+                children: [c.jsx(Cx, {}), "儲能"],
+              }),
+              c.jsxs("button", {
+                title: "最多取出 100 能源",
+                disabled: !online(i, 4) || !i.charge || i.energy >= o.energyCap,
+                onClick: () => dispatch({ type: "release" }),
+                children: [c.jsx(Qd, {}), "釋放"],
+              }),
+            ],
+          }),
+        ],
+      });
+    case "mixer":
+      return c.jsxs(c.Fragment, {
+        children: [
+          c.jsxs("label", {
+            className: "line between",
+            children: [
+              c.jsx("span", { children: "處理器負載" }),
+              c.jsxs("b", { children: [i.mix, "%"] }),
+            ],
+          }),
+          c.jsx("input", {
+            type: "range",
+            "aria-label": "處理器負載",
+            value: i.mix,
+            onChange: (f) => dispatch({ type: "mix", value: +f.target.value }),
+          }),
+          c.jsxs("small", {
+            children: [
+              "運算 ",
+              +(o.output * o.price).toFixed(2),
+              "/s　·　能源淨額",
+              " ",
+              +(o.input - o.output * o.price).toFixed(2),
+              "/s",
+            ],
+          }),
+        ],
+      });
+    case "signal":
+      return c.jsxs("button", {
+        title: r.sound.events ? (i.signal < 0 ? "關閉隨機訊號" : "領取獎勵") : "開啟訊號",
+        className: "eventButton",
+        onClick: () =>
+          r.sound.events
+            ? i.signal < 0
+              ? preference({ events: !1 })
+              : dispatch({ type: "claim" })
+            : preference({ events: !0 }),
+        children: [
+          c.jsx(sg, { size: 18 }),
+          r.sound.events
+            ? i.signal < 0
+              ? "搜尋 " + Math.ceil((i.nextSignal - i.at) / 1e3) + "s"
+              : signalNames[i.signal]
+            : "訊號已關閉",
+          c.jsx("span", { className: "spacer" }),
+          c.jsx("small", { children: r.sound.events ? (i.signal < 0 ? "關閉" : "領取") : "開啟" }),
+        ],
+      });
+    case "amplifier":
+      return c.jsxs(c.Fragment, {
+        children: [
+          c.jsxs("div", {
+            className: "line between",
+            children: [
+              c.jsx(Yx, { size: 17 }),
+              "產能 ×1.5 · ",
+              i.tech.includes(9) ? 90 : 45,
+              " 秒",
+            ],
+          }),
+          c.jsx("button", {
+            className: "cta",
+            disabled: i.charge < ampCost(i) || i.ampUntil > i.at || !online(i, 5),
+            onClick: () => dispatch({ type: "amplify" }),
+            children:
+              i.ampUntil > i.at
+                ? "剩餘 " + Math.ceil((i.ampUntil - i.at) / 1e3) + "s"
+                : "消耗 " + ampCost(i) + " 電容能源",
+          }),
+        ],
+      });
+    case "synth":
+      return c.jsxs(c.Fragment, {
+        children: [
+          c.jsx("div", { className: "line between", children: "60 能源 + 30 資料" }),
+          c.jsxs("button", {
+            className: "cta",
+            disabled: !online(i, 6) || !online(i, 7) || i.energy < 60 || i.data < 30,
+            onClick: () => dispatch({ type: "craft" }),
+            children: ["合成 ", yieldPerCraft(i), " 結晶"],
+          }),
+        ],
+      });
+    default:
+      return null;
+  }
+}

@@ -1,0 +1,91 @@
+const widgetIds = [
+    "core",
+    "processor",
+    "storage",
+    "companion",
+    "research",
+    "capacitor",
+    "mixer",
+    "clock",
+    "task",
+    "signal",
+    "note",
+    "launcher",
+    "sorter",
+    "recycler",
+    "amplifier",
+    "synth",
+    "monitor",
+    "pulse",
+  ],
+  defaults = () => ({
+    full: { visible: widgetIds.slice(0, 12), layouts: {} },
+    desk: { visible: ["core", "companion"], layouts: {} },
+  }),
+  profile = () => ({ tools: { note: "", tasks: [] }, game: fresh(Date.now()), boards: defaults() }),
+  saveKey = "idle.os.v2";
+async function loadSave() {
+  const a = native
+    ? await W("read_state")
+    : (localStorage.getItem(saveKey) ?? localStorage.getItem("idle.os.v1"));
+  return a
+    ? migrate(a)
+    : {
+        version: 2,
+        main: profile(),
+        lab: profile(),
+        mode: "full",
+        power: "normal",
+        pin: !0,
+        sound: preferences,
+      };
+}
+function migrate(a) {
+  const i = JSON.parse(a);
+  if (![1, 2].includes(i.version)) throw Error("無法辨識存檔版本");
+  for (const r of [i.main, i.lab]) {
+    if (
+      !r?.boards?.full ||
+      !r.boards.desk ||
+      !Number.isFinite(r.game?.at) ||
+      !r.game.timer ||
+      !Array.isArray(r.game.tech)
+    )
+      throw Error("存檔毀損");
+    if (i.version === 1)
+      for (const o of ["desk", "full"]) {
+        const f = r.boards[o];
+        for (const [h, m] of Object.entries(f.layouts)) {
+          const p = Number(h) * 4;
+          if ([4, 8, 12].includes(p))
+            for (const g of p === 12 ? [12, 16] : [p])
+              f.layouts["grid" + g] = m.map((v) => ({
+                ...v,
+                x: Math.floor((v.x * g) / p),
+                w: Math.max(4, Math.floor((v.w * g) / p)),
+                h: Math.ceil((v.h * 2) / 3),
+                y: Math.ceil((v.y * 2) / 3),
+              }));
+        }
+      }
+    ((r.tools ??= { note: "", tasks: [] }),
+      (r.game = {
+        ...fresh(r.game.at),
+        ...r.game,
+        links: routes.map((o, f) => r.game.links?.[f] ?? !0),
+      }));
+  }
+  return ((i.sound = { ...preferences, ...i.sound }), (i.version = 2), i);
+}
+let ky = Promise.resolve();
+function persist(a) {
+  const i = JSON.stringify(a);
+  if (!native)
+    try {
+      return (localStorage.setItem(saveKey, i), Promise.resolve());
+    } catch (o) {
+      return Promise.reject(o);
+    }
+  const r = ky.then(() => W("write_state", { state: i }));
+  return ((ky = r.catch(() => {})), r);
+}
