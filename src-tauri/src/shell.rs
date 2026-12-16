@@ -91,7 +91,7 @@ fn sync(main: Window, items: Vec<Surface>, visible: bool) -> tauri::Result<()> {
                 .skip_taskbar(true)
                 .focused(false)
                 .visible(false)
-                .resizable(!item.layout.locked && item.id != "hub")
+                .resizable(!item.layout.locked && item.id != "hub" && !item.id.starts_with("bar"))
                 .inner_size(item.width, item.height)
                 .build()?;
             w
@@ -101,7 +101,7 @@ fn sync(main: Window, items: Vec<Surface>, visible: bool) -> tauri::Result<()> {
         if creating || previous.as_ref() != Some(l) {
             w.set_ignore_cursor_events(l.pass)?;
             w.set_always_on_top(l.pin)?;
-            w.set_resizable(!l.locked && item.id != "hub")?;
+            w.set_resizable(!l.locked && item.id != "hub" && !item.id.starts_with("bar"))?;
             w.set_min_size(Some(PhysicalSize::new(l.min_w, l.min_h)))?;
             w.set_position(PhysicalPosition::new(l.x, l.y))?;
             w.set_size(PhysicalSize::new(l.w, l.h))?;
@@ -132,7 +132,7 @@ pub async fn sync_windows(
     visible: bool,
 ) -> Result<(), String> {
     owner(&window)?;
-    if items.len() > 23
+    if items.len() > 45
         || items.iter().any(|s| {
             s.id.is_empty()
                 || s.id.len() > 16
@@ -171,6 +171,7 @@ pub async fn gesture(
     window: tauri::Window,
     resize: bool,
     free: Option<bool>,
+    group: Option<bool>,
 ) -> Result<(), String> {
     let app = window.app_handle();
     let unlocked = app
@@ -185,7 +186,7 @@ pub async fn gesture(
     }
     host(
         app,
-        json!({"kind":"gesture","id":window.label().trim_start_matches("tile-"),"resize":resize,"free":free.unwrap_or(false)}),
+        json!({"kind":"gesture","id":window.label().trim_start_matches("tile-"),"resize":resize,"free":free.unwrap_or(false),"group":group.unwrap_or(false)}),
     );
     let w = window;
     if resize {

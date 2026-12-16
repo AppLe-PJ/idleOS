@@ -16,7 +16,10 @@ let deskScreens = [];
 const crop = (value, low, high) => Math.min(high, Math.max(low, value));
 function patchTile(id, patch) {
   const tiles = space().tiles;
-  changeSpace({ tiles: { ...tiles, [id]: { ...tiles[id], ...patch } } });
+  changeSpace({
+    tiles: { ...tiles, [id]: { ...tiles[id], ...patch } },
+    ...("x" in patch || "width" in patch ? { placed: true } : {}),
+  });
 }
 function dimensions(id) {
   if (id === "hub") return { minW: 56, minH: 56 };
@@ -27,14 +30,21 @@ const changes = new Map(),
   guides = new Map();
 function beginMove(event) {
   const id = event.id;
-  if (id === "hub" ? !showCenter() : !tileList().includes(id)) return;
+  const bundle = event.group || id.startsWith("bar") ? groupDrag(event) : null;
+  if (!bundle && (id === "hub" ? !showCenter() : !tileList().includes(id))) return;
   clearTimeout(changes.get(id)?.timer);
-  const gesture = { ...event, epoch: generation };
+  const gesture = {
+    ...event,
+    bundle,
+    epoch: generation,
+    origin:
+      bundle?.rects.get(id) ?? (id === "hub" ? hubSurface().layout : layoutOf(id, tileSpec(id))),
+  };
   changes.set(id, gesture);
   gesture.timer = setTimeout(() => remember(id), 45);
 }
 function borderResize({ id, width, height }) {
-  if (changes.has(id) || !tileList().includes(id)) return;
+  if (liveOffsets.has(id) || changes.has(id) || !tileList().includes(id)) return;
   const prev = layoutOf(id, tileSpec(id));
   if (!prev.locked && !prev.pass && (prev.w !== width || prev.h !== height))
     beginMove({ id, resize: true });
@@ -50,14 +60,43 @@ async function remember(id, finish = false) {
     !b?.w ||
     !b?.h ||
     gesture.epoch !== generation ||
-    (id === "hub" ? !showCenter() : !tileList().includes(id))
+    (!gesture.bundle && (id === "hub" ? !showCenter() : !tileList().includes(id)))
   ) {
     changes.delete(id);
+    liveOffsets.clear();
+    scheduleSync();
     guides.delete(id);
     return;
   }
-  const prev = id === "hub" ? hubSurface().layout : layoutOf(id, tileSpec(id));
-  const { pos, guide } = dropPosition(id, b, gesture);
+  const prev = gesture.origin;
+  const held = b.held && !finish;
+  if (space().docked && !gesture.resize && !gesture.started) {
+    gesture.started = Math.hypot(b.x - prev.x, b.y - prev.y) >= 5 * onScreen(prev).scale;
+    if (!gesture.started) {
+      if (held) gesture.timer = setTimeout(() => remember(id), 40);
+      else {
+        changes.delete(id);
+        revisions.set(id, (revisions.get(id) ?? 0) + 1);
+        scheduleSync();
+      }
+      return;
+    }
+  }
+  if (gesture.bundle) {
+    if (!held) {
+      liveOffsets.clear();
+      changes.delete(id);
+      revisions.set(id, (revisions.get(id) ?? 0) + 1);
+    }
+    translateGroup(gesture, b, held);
+    if (held) {
+      scheduleSync();
+      gesture.timer = setTimeout(() => remember(id), 40);
+    }
+    return;
+  }
+  const magnetic = id !== "hub" && !gesture.resize && space().docked;
+  const { pos, guide, tiles } = magnetic ? magnet(id, b, gesture) : dropPosition(id, b, gesture);
   if (b.held && !finish) {
     if (id !== "hub" && JSON.stringify(guides.get(id)) !== JSON.stringify(guide)) {
       guides.set(id, guide);
@@ -77,7 +116,10 @@ async function remember(id, finish = false) {
   if (id === "hub") {
     const { monitor, x, y } = pos;
     changeDesktop({ center: { ...desktopState().center, monitor, x, y } });
-  } else patchTile(id, pos);
+  } else if (magnetic) changeSpace({ tiles });
+  else {
+    patchTile(id, pos);
+  }
 }
 async function finishMoves() {
   await Promise.all([...changes.keys()].map((id) => remember(id, true)));
@@ -175,10 +217,10 @@ function tray(action) {
       break;
   }
 }
-function gestureStart(e, resize) {
+function gestureStart(e, resize, group = false) {
   if (e.button !== 0) return;
   e.preventDefault();
-  W("gesture", { resize, free: e.altKey }).catch(() => {});
+  W("gesture", { resize, free: e.altKey, group }).catch(() => {});
 }
 function Grip({ id }) {
   return (

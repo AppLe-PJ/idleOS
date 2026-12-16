@@ -127,7 +127,7 @@ function dropPosition(id, b, gesture) {
     scale = d.scale,
     p = space();
   const free = (b.alt ?? gesture.free) || id === "hub";
-  const mode = free ? "free" : p.snapMode;
+  const mode = free || (gesture.detached && p.snapMode === "smart") ? "free" : p.snapMode;
   const resize = gesture.resize;
   const peers =
     mode === "smart"

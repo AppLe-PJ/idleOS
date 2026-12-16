@@ -402,3 +402,43 @@ html.tileRoot,
   z-index: 1;
   font-variant-numeric: tabular-nums;
 }
+.groupBar {
+  margin: 2px auto;
+  width: 184px;
+  height: 35px;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 2px;
+  background: #fffffff5;
+  box-shadow: 0 1px 4px #263f5224;
+  border: 1px solid #53647418;
+  border-radius: 18px;
+  color: #435465;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+.groupBar span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  color: #84929e;
+}
+.groupBar button {
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+  padding: 5px;
+  border-radius: 12px;
+}
+.groupBar button:hover,
+.groupBar button[aria-pressed="true"] {
+  background: #e2f1ec;
+  color: #29685c;
+}
+.groupBar button {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}

@@ -41,7 +41,16 @@ function anchorProfile(profile) {
   const snapMode =
     profile.snapMode ??
     (profile.snap === false ? "free" : profile.snap === true ? "grid" : "smart");
-  const result = { ...profile, enabled: ids, tiles, snapMode };
+  const custom = ids.some(
+    (id) => tiles[id].x !== fallback[id].x || tiles[id].y !== fallback[id].y || tiles[id].locked,
+  );
+  const result = grouped({
+    ...profile,
+    enabled: ids,
+    tiles,
+    snapMode,
+    docked: profile.docked ?? custom,
+  });
   return { ...result, checkpoint: profile.checkpoint ?? snapshotSpace(result) };
 }
 function snapshotSpace(p) {
@@ -52,12 +61,13 @@ function changeSpace(patch, direction = 0) {
     p = space();
   let next = { ...p, ...patch };
   if (patch.enabled) next = anchorProfile(next);
+  if (patch.tiles) next = grouped(next);
   if (patch.checkpoint || patch.name) {
     editHistory.set(next, stackFor(p));
   } else {
     const previous = recordEdit(p, next, direction);
     if (direction) {
-      next = { ...p, ...snapshotSpace(previous) };
+      next = grouped({ ...p, ...snapshotSpace(previous) });
       editHistory.set(next, stackFor(p));
     }
   }

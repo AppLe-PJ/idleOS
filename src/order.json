@@ -35,6 +35,7 @@
   "full/wardrobe.jsx",
   "desktop/runtime.tsx",
   "desktop/center.tsx",
+  "desktop/magnetic.tsx",
   "desktop/editor.tsx",
   "desktop/profiles.tsx",
   "desktop/monitors.ts",

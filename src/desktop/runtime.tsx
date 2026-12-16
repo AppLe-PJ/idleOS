@@ -36,7 +36,10 @@ const tileList = () =>
     ? space().enabled.filter((id) => allIds.includes(id) && unlocked(id, profileNow().game))
     : [];
 function changeDesktop(patch) {
-  modify({ desktop: { ...desktopState(), ...patch } });
+  const d = { ...desktopState(), ...patch };
+  if (d.mode === "desktop" && !d.profiles[d.active].docked)
+    d.profiles = d.profiles.map((p, i) => (i === d.active ? firstDock(p) : p));
+  modify({ desktop: d });
 }
 
 function changeMode(mode: RunMode) {
@@ -78,6 +81,7 @@ function requestTile(body) {
 }
 function acceptInput(id, body) {
   if (!body) return;
+  if (id.startsWith("bar")) return barInput(id, body);
   if (id === "hub" && showCenter()) return hubInput(body);
   if (!tileList().includes(id)) return;
   if (body.kind === "ready") {
@@ -185,6 +189,9 @@ async function publish() {
           },
         };
       });
+      items.push(...bars());
+      for (const item of items)
+        if (liveOffsets.has(item.id)) Object.assign(item.layout, liveOffsets.get(item.id));
       if (showCenter()) items.push(hubSurface());
       tileEffects.clear();
       if (!items.length && visible === lastVisible && !previousCount) continue;
@@ -297,7 +304,12 @@ async function startHost() {
   for (const slot of [_e.save.main, _e.save.lab])
     if (!slot.desktop?.profiles) slot.desktop = createDesktop(slot);
   for (const slot of [_e.save.main, _e.save.lab]) {
-    slot.desktop.profiles = slot.desktop.profiles.map(anchorProfile);
+    slot.desktop.profiles = slot.desktop.profiles.map((p, i) => {
+      const profile = anchorProfile(p);
+      return slot.desktop.mode === "desktop" && slot.desktop.active === i
+        ? firstDock(profile)
+        : profile;
+    });
   }
   _e.save.power = "normal";
   Ca({ metrics: sd });
@@ -317,6 +329,12 @@ function startTile(root) {
   document.addEventListener("click", clicks);
   window.__idleReceive = (frame) => {
     if (frame.id !== tileId) return;
+    if (tileId.startsWith("bar")) {
+      if (JSON.stringify(currentFrame) !== JSON.stringify(frame))
+        root.render(<GroupBar frame={frame} />);
+      currentFrame = frame;
+      return;
+    }
     if (tileId === "hub") {
       const same = JSON.stringify(currentFrame) === JSON.stringify(frame);
       currentFrame = frame;
@@ -366,6 +384,19 @@ function Tile({ frame }) {
       }}
       data-appearance="living"
       data-motion={sound.lightMotion ? "light" : "full"}
+      onPointerDown={(e) => {
+        if (
+          frame.editing ||
+          frame.spec.locked ||
+          e.defaultPrevented ||
+          e.target.closest(
+            "button,input,textarea,form,select,label,a,[role=button],[role=switch],.widgetMenu",
+          )
+        )
+          return;
+        const blank = e.target.matches(".tile,.ex,.piece");
+        gestureStart(e, false, blank && !!frame.spec.group);
+      }}
       onPointerDownCapture={(e) => {
         if (!frame.editing && !frame.spec.locked && e.altKey) {
           e.stopPropagation();

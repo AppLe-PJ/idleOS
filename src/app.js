@@ -97,6 +97,13 @@ function App() {
                 }),
               ],
             }),
+          isHost &&
+            c.jsxs("button", {
+              className: "mode",
+              title: "切換至桌面",
+              onClick: () => changeMode("desktop"),
+              children: [c.jsx(QS, {}), c.jsx("span", { children: "前往桌面" })],
+            }),
           c.jsx("button", {
             className: "mode",
             onClick: z,
