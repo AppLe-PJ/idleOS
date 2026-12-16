@@ -31,6 +31,7 @@ export async function shell(run, initial) {
               },
             ]
           );
+        if (cmd === "bind_edit" && data.failBinding) throw Error("hotkey unavailable");
         if (cmd === "read_state") return data.save ?? null;
         if (cmd === "write_state") {
           if (data.failSave) throw Error("mock disk full");

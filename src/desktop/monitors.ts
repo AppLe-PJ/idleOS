@@ -40,11 +40,11 @@ function onScreen(b: Bounds) {
     Math.max(0, Math.min(b.y + b.h, d.top + d.height) - Math.max(b.y, d.top));
   return [...deskScreens].sort((a, b) => area(b) - area(a))[0] ?? fallback();
 }
-function placeTiles(ids) {
+function placeTiles(ids, profile = space()) {
   const positions = {};
   const rows = new Map();
   for (const id of ids) {
-    const s = tileSpec(id),
+    const s = tileSpec(id, profile),
       d = findDisplay(s.monitor);
     const row = rows.get(d.name) ?? { x: 16, y: 16, h: 0 };
     if (row.x + s.width > d.width / d.scale && row.x > 16) {
@@ -63,7 +63,7 @@ function placeTiles(ids) {
   }
   return positions;
 }
-function layoutOf(id, s: Options, positions = placeTiles(space().enabled)) {
+function layoutOf(id, s: Options, positions = {}) {
   const { minW, minH } = dimensions(id),
     d = findDisplay(s.monitor);
   const px = (value) => Math.round(value * d.scale);
@@ -79,21 +79,111 @@ function layoutOf(id, s: Options, positions = placeTiles(space().enabled)) {
     h,
     min_w: Math.min(w, px(minW)),
     min_h: Math.min(h, px(minH)),
+    revision: revisions.get(id) ?? 0,
     locked: !editing && !!s.locked,
     pass: !editing && !!s.pass,
     pin: !!s.pin && desktopState().active !== 1,
   };
 }
-function savedPosition(b: Bounds) {
-  const d = onScreen(b);
-  const snap = (v) => (space().snap === false ? Math.round(v) : Math.round(v / 8) * 8);
-  return {
+const revisions = new Map();
+function forceLayout() {
+  for (const id of [...tileList(), "hub"]) revisions.set(id, (revisions.get(id) ?? 0) + 1);
+  Ca({});
+}
+// The OS owns the drag and pointer offset. Compute a single candidate in
+// physical pixels; markers on the moving window preview the eventual drop.
+function snapAxis(origin, length, limit, scale, peers, mode, last, resize) {
+  const base = resize ? origin + length : origin;
+  const result = (offset, line = null) => ({ offset, line });
+  if (mode === "free") return result(0);
+  if (mode === "grid") {
+    const target = Math.round(Math.round(base / (8 * scale)) * 8 * scale);
+    return result(target - base, resize ? length : 0);
+  }
+  const candidates = [];
+  function pair(local, target) {
+    candidates.push({ offset: target - origin - local, line: local, target });
+  }
+  if (!resize) {
+    pair(0, 0);
+    pair(length / 2, limit / 2);
+  }
+  pair(length, limit);
+  for (const [start, size] of peers) {
+    for (const edge of [start, start + size]) {
+      if (!resize) pair(0, edge);
+      pair(length, edge);
+    }
+    if (!resize) pair(length / 2, start + size / 2);
+  }
+  const held = candidates.find(
+    (c) => c.target === last?.target && c.line === last?.line && Math.abs(c.offset) <= 12 * scale,
+  );
+  const nearest = candidates.sort((a, b) => Math.abs(a.offset) - Math.abs(b.offset))[0];
+  return held ?? (Math.abs(nearest.offset) <= 7 * scale ? nearest : result(0));
+}
+function dropPosition(id, b, gesture) {
+  const d = onScreen(b),
+    scale = d.scale,
+    p = space();
+  const free = (b.alt ?? gesture.free) || id === "hub";
+  const mode = free ? "free" : p.snapMode;
+  const resize = gesture.resize;
+  const peers =
+    mode === "smart"
+      ? tileList()
+          .filter((key) => key !== id && findDisplay(tileSpec(key).monitor) === d)
+          .map((key) => layoutOf(key, tileSpec(key)))
+      : [];
+  const x = b.x - d.left,
+    y = b.y - d.top;
+  const sx = snapAxis(
+    x,
+    b.w,
+    d.width,
+    scale,
+    peers.map((l) => [l.x - d.left, l.w]),
+    mode,
+    gesture.sx,
+    resize,
+  );
+  const sy = snapAxis(
+    y,
+    b.h,
+    d.height,
+    scale,
+    peers.map((l) => [l.y - d.top, l.h]),
+    mode,
+    gesture.sy,
+    resize,
+  );
+  gesture.sx = sx;
+  gesture.sy = sy;
+  const { minW, minH } = dimensions(id);
+  const width = crop((b.w + (resize ? sx.offset : 0)) / scale, minW, 1000),
+    height = crop((b.h + (resize ? sy.offset : 0)) / scale, minH, 900);
+  const pos = {
     monitor: d.name,
-    x: snap((b.x - d.left) / d.scale),
-    y: snap((b.y - d.top) / d.scale),
-    width: Math.round(b.w / d.scale),
-    height: Math.round(b.h / d.scale),
+    x: crop((x + (resize ? 0 : sx.offset)) / scale, 0, Math.max(0, d.width / scale - width)),
+    y: crop((y + (resize ? 0 : sy.offset)) / scale, 0, Math.max(0, d.height / scale - height)),
+    width,
+    height,
   };
+  const guide = {
+    x: sx.line === null ? null : sx.line / scale,
+    y: sy.line === null ? null : sy.line / scale,
+    label: resize
+      ? Math.round(width) + " × " + Math.round(height)
+      : Math.round(pos.x) + " , " + Math.round(pos.y),
+  };
+  return { pos, guide };
+}
+function nudgeTile(id, key) {
+  const spec = tileSpec(id);
+  if (spec.locked && !editing) return;
+  const [dx, dy] = arrows[key],
+    l = layoutOf(id, spec);
+  patchTile(id, dropPosition(id, { ...l, x: l.x + dx, y: l.y + dy }, { free: true }).pos);
 }
 let nextScreenCheck = 0;
 async function checkScreens(force = false) {
@@ -101,7 +191,7 @@ async function checkScreens(force = false) {
   const list = normalizeScreens(await rx().catch(() => []));
   if (!list.length || (!force && JSON.stringify(list) === JSON.stringify(deskScreens))) return;
   deskScreens = list;
-  Ca({});
+  forceLayout();
   if (!hasMain()) return;
   try {
     const p = await we.outerPosition(),

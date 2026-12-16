@@ -49,12 +49,14 @@ for (const count of repeatSilent ? [22] : [0, 1, 6, 22]) {
     tools: { tasks: [], note: "" },
     desktop: {
       mode: count ? "desktop" : "silent",
-      hideCenter:true,active: 0,
+      hideCenter: true,
+      active: 0,
       profiles: [{ name: "bench", builtin: true, enabled, performance: "quality", tiles: {} }],
     },
   };
   const initial = {
-    os:{seendesktop:true},main: slot,
+    os: { seendesktop: true },
+    main: slot,
     lab: slot,
     version: 3,
     mode: "full",

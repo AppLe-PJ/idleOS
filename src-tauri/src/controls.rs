@@ -1,5 +1,5 @@
 use tauri::Manager;
-// One registered chord, no keyboard hook. A separate message queue owns the registration.
+// Each action owns one registered chord and a message queue. No keyboard hook.
 use crate::shell::{host, owner};
 use serde_json::json;
 use std::{
@@ -53,7 +53,7 @@ pub async fn bind_edit(
                 while GetMessageW(&mut message, null_mut(), 0, 0) > 0 {
                     if message.message == WM_HOTKEY {
                         if home {
-                            crate::shell::dashboard(&app);
+                            crate::shell::restore(&app, true);
                         } else {
                             host(&app, json!({"kind":"tray","action":"edit"}));
                         }

@@ -342,3 +342,63 @@ html.tileRoot,
 .controlHub footer button {
   color: #455569;
 }
+.tile .tileHandle {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+  width: 42px;
+  height: 19px;
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  font-size: 16px;
+  line-height: 1;
+  background: #fff;
+  color: #637f91;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 1px 6px #24354b21;
+  transition: opacity 0.16s;
+}
+.tile .ex:hover .tileHandle,
+.tileHandle:focus-visible {
+  opacity: 0.95;
+}
+.tile .landing {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border: 1px dashed #508776;
+  border-radius: 15px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  z-index: 5;
+}
+.landing i,
+.landing b {
+  position: absolute;
+  background: #318674;
+}
+.landing i {
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  max-width: 100%;
+  left: 0;
+}
+.landing b {
+  left: 0;
+  right: 0;
+  height: 2px;
+}
+.landing output {
+  background: #21343ce6;
+  color: white;
+  font-size: 12px;
+  border-radius: 12px;
+  padding: 5px;
+  z-index: 1;
+  font-variant-numeric: tabular-nums;
+}

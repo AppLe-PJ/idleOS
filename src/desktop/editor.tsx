@@ -19,48 +19,97 @@ function patchTile(id, patch) {
   changeSpace({ tiles: { ...tiles, [id]: { ...tiles[id], ...patch } } });
 }
 function dimensions(id) {
-  if(id==="hub")return {minW:56,minH:56}
+  if (id === "hub") return { minW: 56, minH: 56 };
   const [w, h, mw = w, mh = h] = livingSizes[id];
   return { minW: mw * 68 - 2, minH: mh * 68 - 2 };
 }
-const changes = new Map<string, number>();
-async function remember(id: string) {
-  const epoch = generation;
-  const pending = changes.get(id);
-  if (pending) clearTimeout(pending);
-  changes.delete(id);
-  if (!tileList().includes(id)) return;
-  const b: Bounds = await W("measure_tile", { id }).catch(() => null);
-  if (!b || epoch !== generation || !tileList().includes(id) || !b.w || !b.h) return;
-  const spec = tileSpec(id),
-    prev = layoutOf(id, spec);
-  if (prev.x === b.x && prev.y === b.y && prev.w === b.w && prev.h === b.h) return;
-  patchTile(id, savedPosition(b));
+const changes = new Map(),
+  guides = new Map();
+function beginMove(event) {
+  const id = event.id;
+  if (id === "hub" ? !showCenter() : !tileList().includes(id)) return;
+  clearTimeout(changes.get(id)?.timer);
+  const gesture = { ...event, epoch: generation };
+  changes.set(id, gesture);
+  gesture.timer = setTimeout(() => remember(id), 45);
 }
-function moved(id) {
-  clearTimeout(changes.get(id));
-  changes.set(
-    id,
-    setTimeout(() => remember(id), 250),
-  );
+function borderResize({ id, width, height }) {
+  if (changes.has(id) || !tileList().includes(id)) return;
+  const prev = layoutOf(id, tileSpec(id));
+  if (!prev.locked && !prev.pass && (prev.w !== width || prev.h !== height))
+    beginMove({ id, resize: true });
+}
+async function remember(id, finish = false) {
+  const gesture = changes.get(id);
+  if (!gesture) return;
+  clearTimeout(gesture.timer);
+  const serial = (gesture.serial = (gesture.serial ?? 0) + 1);
+  const b = await W("measure_tile", { id, dragging: true }).catch(() => null);
+  if (gesture.serial !== serial || gesture !== changes.get(id)) return;
+  if (
+    !b?.w ||
+    !b?.h ||
+    gesture.epoch !== generation ||
+    (id === "hub" ? !showCenter() : !tileList().includes(id))
+  ) {
+    changes.delete(id);
+    guides.delete(id);
+    return;
+  }
+  const prev = id === "hub" ? hubSurface().layout : layoutOf(id, tileSpec(id));
+  const { pos, guide } = dropPosition(id, b, gesture);
+  if (b.held && !finish) {
+    if (id !== "hub" && JSON.stringify(guides.get(id)) !== JSON.stringify(guide)) {
+      guides.set(id, guide);
+      scheduleSync();
+    }
+    gesture.timer = setTimeout(() => remember(id), 40);
+    return;
+  }
+  changes.delete(id);
+  guides.delete(id);
+  if (prev.x === b.x && prev.y === b.y && prev.w === b.w && prev.h === b.h) {
+    scheduleSync();
+    return;
+  }
+  // Force a native correction even when the snap point equals the old cached target.
+  revisions.set(id, (revisions.get(id) ?? 0) + 1);
+  if (id === "hub") {
+    const { monitor, x, y } = pos;
+    changeDesktop({ center: { ...desktopState().center, monitor, x, y } });
+  } else patchTile(id, pos);
 }
 async function finishMoves() {
-  await Promise.all([...changes.keys()].map(remember));
+  await Promise.all([...changes.keys()].map((id) => remember(id, true)));
+}
+function Landing({ guide }) {
+  return (
+    <div className="landing">
+      {guide.x !== null && (
+        <i style={{ left: "min(calc(100% - 2px), " + Math.max(0, guide.x - 7) + "px)" }} />
+      )}
+      {guide.y !== null && (
+        <b style={{ top: "min(calc(100% - 2px), " + Math.max(0, guide.y - 7) + "px)" }} />
+      )}
+      <output>{guide.label}</output>
+    </div>
+  );
 }
 function desktopPreference(patch) {
   Ca({ save: { ..._e.save, os: { ..._e.save.os, ...patch } } });
   saveNow();
 }
-async function bindEdit(key, initial = false,home=false) {
- const errorKey=home?"homeError":"bindingError"
+async function bindEdit(key, initial = false, home = false) {
+  const errorKey = home ? "homeError" : "bindingError";
   try {
-    await W("bind_edit", { key,home });
-    if (!initial) desktopPreference(home?{homeKey:key}:{key});
+    await W("bind_edit", { key, home });
+    if (!initial) desktopPreference(home ? { homeKey: key } : { key });
     Ca({ [errorKey]: "" });
   } catch {
-    const message=(home?"返回":"編輯")+"快捷鍵註冊失敗，請改選其他鍵。仍可從系統匣恢復操作。"
-    Ca({[errorKey]:message})
-    if(!initial)toast(message)
+    const message =
+      (home ? "返回" : "編輯") + "快捷鍵註冊失敗，請改選其他鍵。仍可從系統匣恢復操作。";
+    Ca({ [errorKey]: message });
+    if (!initial) toast(message);
   }
 }
 function editDesktop(on) {
@@ -75,10 +124,19 @@ function editDesktop(on) {
     saveNow();
   }
 }
+function restorePointer() {
+  const tiles = { ...space().tiles };
+  if (!Object.values(tiles).some((t) => t.pass)) return;
+  for (const id of Object.keys(tiles)) tiles[id] = { ...tiles[id], pass: false };
+  changeSpace({ tiles });
+}
 function tray(action) {
   switch (action) {
     case "hub":
-      expanded=false;changeDesktop({hideCenter:false,center:{}});changeMode("desktop");break
+      expanded = false;
+      changeDesktop({ hideCenter: false, center: {} });
+      changeMode("desktop");
+      break;
     case "hide":
       changeMode(hasMain() ? "dashboard" : "silent");
       break;
@@ -89,9 +147,7 @@ function tray(action) {
       editDesktop(true);
       break;
     case "recover": {
-      const tiles = { ...space().tiles };
-      for (const id of Object.keys(tiles)) tiles[id] = { ...tiles[id], pass: false };
-      changeSpace({ tiles });
+      restorePointer();
       present("desktop");
       break;
     }
@@ -122,7 +178,7 @@ function tray(action) {
 function gestureStart(e, resize) {
   if (e.button !== 0) return;
   e.preventDefault();
-  W("gesture", { resize }).catch(() => {});
+  W("gesture", { resize, free: e.altKey }).catch(() => {});
 }
 function Grip({ id }) {
   return (
@@ -205,8 +261,8 @@ function TileOptions({ id, g }) {
           className="soft"
           onClick={() =>
             patchTile(id, {
-              x: undefined,
-              y: undefined,
+              x: 16,
+              y: 16,
               width: livingSizes[id][0] * 78 - 6,
               height: livingSizes[id][1] * 78 - 6,
             })
@@ -256,7 +312,7 @@ function TileOptions({ id, g }) {
   );
 }
 function SystemOptions() {
-  const { save, startup, bindingError,homeError } = useApp();
+  const { save, startup, bindingError, homeError } = useApp();
   return (
     <>
       <div className="row">
@@ -275,10 +331,30 @@ function SystemOptions() {
         </select>
       </div>
       {bindingError && <p role="alert">{bindingError}</p>}
-      <div className="row"><b className="spacer">返回主介面</b><select aria-label="返回快捷鍵" value={save.os.homeKey} onChange={e=>bindEdit(e.target.value,false,true)}>
-      <option value="">停用</option>{Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ",key=><option key={key} value={key}>Ctrl + Alt + {key}</option>)}</select></div>
-      {homeError&&<p role="alert">{homeError}</p>}
-      <div className="row"><b className="spacer">桌面浮動控制器</b><Op name="顯示控制器" on={!desktopState().hideCenter} click={()=>changeDesktop({hideCenter:!desktopState().hideCenter})}/></div>
+      <div className="row">
+        <b className="spacer">返回主介面</b>
+        <select
+          aria-label="返回快捷鍵"
+          value={save.os.homeKey}
+          onChange={(e) => bindEdit(e.target.value, false, true)}
+        >
+          <option value="">停用</option>
+          {Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (key) => (
+            <option key={key} value={key}>
+              Ctrl + Alt + {key}
+            </option>
+          ))}
+        </select>
+      </div>
+      {homeError && <p role="alert">{homeError}</p>}
+      <div className="row">
+        <b className="spacer">桌面浮動控制器</b>
+        <Op
+          name="顯示控制器"
+          on={!desktopState().hideCenter}
+          click={() => changeDesktop({ hideCenter: !desktopState().hideCenter })}
+        />
+      </div>
       <div className="row">
         <b className="spacer">關閉主介面時</b>
         <select
@@ -310,7 +386,7 @@ function SystemOptions() {
 function DesktopPanel({ g }) {
   useApp();
   const [choice, choose] = k.useState("");
-  if(_e.intro)return <ModeIntro/>
+  if (_e.intro) return <ModeIntro />;
   return (
     <>
       <p>運作模式 · 按一下系統匣圖示可返回</p>
@@ -330,23 +406,46 @@ function DesktopPanel({ g }) {
         <button className="dark" onClick={() => editDesktop(!editing)}>
           {editing ? "完成編輯" : "編輯桌面"}
         </button>
+        <select
+          aria-label="吸附方式"
+          value={space().snapMode}
+          onChange={(e) => changeSpace({ snapMode: e.target.value })}
+        >
+          <option value="smart">智慧吸附</option>
+          <option value="free">自由定位</option>
+          <option value="grid">網格吸附</option>
+        </select>
         <button
           className="soft"
-          aria-pressed={space().snap !== false}
-          onClick={() => changeSpace({ snap: space().snap === false })}
+          disabled={!stackFor(space()).past.length}
+          onClick={() => changeSpace({}, -1)}
         >
-          網格吸附
+          復原
+        </button>
+        <button
+          className="soft"
+          disabled={!stackFor(space()).future.length}
+          onClick={() => changeSpace({}, 1)}
+        >
+          重做
+        </button>
+        <button className="soft" onClick={arrangeSpace}>
+          自動排列
+        </button>
+        <button className="soft" onClick={findMissing}>
+          尋回元件
         </button>
         <button
           className="soft"
           onClick={() => {
-            const tiles = { ...space().tiles };
-            for (const id of space().enabled)
-              tiles[id] = { ...tiles[id], x: undefined, y: undefined };
-            changeSpace({ tiles });
+            changeSpace({ checkpoint: snapshotSpace(space()) });
+            toast("已記住工作空間配置");
           }}
         >
-          自動排列
+          記住配置
+        </button>
+        <button className="soft" onClick={() => changeSpace(space().checkpoint)}>
+          還原配置
         </button>
         <button className="soft" onClick={() => tray("recover")}>
           恢復滑鼠
@@ -354,8 +453,8 @@ function DesktopPanel({ g }) {
       </div>
       <small>
         {editing
-          ? "拖動元件中央或右下角。完成後恢復鎖定與穿透設定。"
-          : "選擇並行或桌面模式顯示。按住 Alt 拖曳可移動未鎖定元件。"}
+          ? "拖中央移動、拖右下角縮放。Alt 暫停吸附，方向鍵微調。完成後恢復鎖定與穿透。"
+          : "拖動上緣把手移動，按住 Alt 暫停吸附。右鍵選單可返回主介面。"}
       </small>
       <div className="tileRows">
         {allIds

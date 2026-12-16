@@ -29,12 +29,15 @@ pub fn host(app: &AppHandle, message: Value) {
     }
 }
 pub fn dashboard(app: &AppHandle) {
+    restore(app, false);
+}
+pub fn restore(app: &AppHandle, recover: bool) {
     if let Some(w) = app.get_webview_window("main") {
         let _ = w.show();
         let _ = w.unminimize();
         let _ = w.set_focus();
     }
-    host(app, json!({"kind":"dashboard"}));
+    host(app, json!({"kind":"dashboard","recover":recover}));
 }
 #[derive(Clone, PartialEq, Deserialize)]
 struct Layout {
@@ -88,7 +91,7 @@ fn sync(main: Window, items: Vec<Surface>, visible: bool) -> tauri::Result<()> {
                 .skip_taskbar(true)
                 .focused(false)
                 .visible(false)
-                .resizable(!item.layout.locked)
+                .resizable(!item.layout.locked && item.id != "hub")
                 .inner_size(item.width, item.height)
                 .build()?;
             w
@@ -98,7 +101,7 @@ fn sync(main: Window, items: Vec<Surface>, visible: bool) -> tauri::Result<()> {
         if creating || previous.as_ref() != Some(l) {
             w.set_ignore_cursor_events(l.pass)?;
             w.set_always_on_top(l.pin)?;
-            w.set_resizable(!l.locked)?;
+            w.set_resizable(!l.locked && item.id != "hub")?;
             w.set_min_size(Some(PhysicalSize::new(l.min_w, l.min_h)))?;
             w.set_position(PhysicalPosition::new(l.x, l.y))?;
             w.set_size(PhysicalSize::new(l.w, l.h))?;
@@ -214,9 +217,18 @@ pub async fn measure_tile(
     )
 }
 pub fn close(window: &tauri::Window, event: &WindowEvent) {
-    if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
+    // A native resize border can initiate a resize without a WebView pointer event.
+    // Do not treat programmatic repositions as user layout changes.
+    if let WindowEvent::Resized(size) = event {
+        use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
         if let Some(id) = window.label().strip_prefix("tile-") {
-            host(window.app_handle(), json!({"kind":"bounds","id":id}));
+            // SAFETY: only query the left button while the window is being resized.
+            if id != "hub" && unsafe { GetAsyncKeyState(VK_LBUTTON as i32) < 0 } {
+                host(
+                    window.app_handle(),
+                    json!({"kind":"border","id":id,"width":size.width,"height":size.height}),
+                );
+            }
         }
     }
     if let WindowEvent::CloseRequested { api, .. } = event {

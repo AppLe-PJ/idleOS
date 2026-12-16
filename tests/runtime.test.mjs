@@ -73,8 +73,9 @@ test("edit, snap and restore lock, pin and pass-through, then recover and flush 
         ["tile-core", true],
       ],
     );
+    await main.getByLabel("吸附方式").selectOption("grid");
     data.bounds = { x: 309, y: 126, w: 362, h: 330 };
-    await event({ kind: "bounds", id: "core" });
+    await event({ kind: "gesture", id: "core", resize: false });
     await main.waitForTimeout(420);
     assert.equal(surface().layout.x, 312);
     assert.equal(surface().layout.y, 128);
@@ -203,10 +204,10 @@ test("restore desktop profile on restart and keep the host open on a failed exit
     await main.locator(".tileRows .row").first().locator("button.spacer").click();
     await main.getByLabel("不透明度", { exact: true }).fill("65");
     data.bounds = { x: 900, y: 480, w: 332, h: 338 };
-    await event({ kind: "bounds", id: "core" });
+    await event({ kind: "gesture", id: "core", resize: false });
     await main.waitForTimeout(500);
     await main.getByRole("button", { name: "桌面", exact: true }).click();
-    await main.getByText("進入桌面",{exact:true}).click()
+    await main.getByText("進入桌面", { exact: true }).click();
     await main.waitForTimeout(300);
     data.failSave = true;
     await event({ kind: "tray", action: "quit" });

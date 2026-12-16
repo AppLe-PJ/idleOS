@@ -42,7 +42,7 @@ function changeDesktop(patch) {
 function changeMode(mode: RunMode) {
   if (mode in modes) {
     if (mode !== "hybrid") editing = false;
-    if(mode!=="desktop")expanded=false;
+    if (mode !== "desktop") expanded = false;
     changeDesktop({ mode });
   }
 }
@@ -54,9 +54,9 @@ function toggleTile(id) {
   for (const key of old) tiles[key] = { ...positions[key], ...tiles[key] };
   changeSpace({ tiles, enabled: old.includes(id) ? old.filter((x) => x !== id) : [...old, id] });
 }
-function tileSpec(id) {
+function tileSpec(id, profile = space()) {
   const [w, h] = livingSizes[id];
-  return { opacity: 100, width: w * 78 - 6, height: h * 78 - 6, ...space().tiles[id] };
+  return { opacity: 100, width: w * 78 - 6, height: h * 78 - 6, ...profile.tiles[id] };
 }
 const allowedActions = {
   core: ["tap", "upgrade"],
@@ -77,16 +77,17 @@ function requestTile(body) {
   return W("widget_input", { body: { ...body, epoch: currentFrame?.epoch } });
 }
 function acceptInput(id, body) {
-  if (!body)return;
-  if(id==="hub"&&showCenter())return hubInput(body)
-  if (!tileList().includes(id))return
+  if (!body) return;
+  if (id === "hub" && showCenter()) return hubInput(body);
+  if (!tileList().includes(id)) return;
   if (body.kind === "ready") {
     scheduleSync();
     return;
   }
   if (body.epoch !== generation) return;
-  if(body.kind==="home")return home()
-  if(body.kind==="edit")return editDesktop(true)
+  if (body.kind === "nudge" && Object.hasOwn(arrows, body.key)) return nudgeTile(id, body.key);
+  if (body.kind === "home") return home();
+  if (body.kind === "edit") return editDesktop(true);
   if (body.kind === "hide" && editing) {
     toggleTile(id);
     return;
@@ -152,10 +153,10 @@ async function publish() {
         generation++;
         lastScope = scope;
       }
-      const positions = placeTiles(space().enabled);
+
       const items = ids.map((id) => {
         const spec = tileSpec(id);
-        const layout = layoutOf(id, spec, positions);
+        const layout = layoutOf(id, spec);
         const max = ownedTier(game, id);
         const n =
           spec.skin === 0 ? max : spec.skin > 0 && spec.skin <= max ? spec.skin : look(game, id);
@@ -166,6 +167,7 @@ async function publish() {
           layout,
           frame: {
             id,
+            guide: guides.get(id),
             effect: tileEffects.get(id),
             epoch: generation,
             n,
@@ -183,7 +185,7 @@ async function publish() {
           },
         };
       });
-      if(showCenter())items.push(hubSurface());
+      if (showCenter()) items.push(hubSurface());
       tileEffects.clear();
       if (!items.length && visible === lastVisible && !previousCount) continue;
       await W("sync_windows", { items, visible });
@@ -253,8 +255,11 @@ async function quitDesktop() {
 function receiveHost(event) {
   if (_e.quitting) return;
   switch (event.kind) {
-    case "bounds":
-      moved(event.id);
+    case "gesture":
+      beginMove(event);
+      break;
+    case "border":
+      borderResize(event);
       break;
     case "tray":
       tray(event.action);
@@ -266,6 +271,7 @@ function receiveHost(event) {
       acceptInput(event.id, event.body);
       break;
     case "dashboard":
+      if (event.recover) restorePointer();
       home();
       break;
     case "close":
@@ -274,28 +280,31 @@ function receiveHost(event) {
         return;
       }
       if (event.label === "main") changeMode(hasMain() && hasTiles() ? "desktop" : "silent");
-      else if(event.label==="tile-hub") changeDesktop({hideCenter:true});
+      else if (event.label === "tile-hub") changeDesktop({ hideCenter: true });
       else if (tileList().includes(event.label.slice(5))) toggleTile(event.label.slice(5));
   }
 }
 async function startHost() {
-  _e.save.os = { key: "E", homeKey:"I",quit: false, ..._e.save.os };
+  _e.save.os = { key: "E", homeKey: "I", quit: false, ..._e.save.os };
   watchMotion();
   deskScreens = normalizeScreens(await rx().catch(() => []));
   await bindEdit(_e.save.os.key, true);
-  await bindEdit(_e.save.os.homeKey,true,true);
+  await bindEdit(_e.save.os.homeKey, true, true);
   W("startup", { enabled: null })
     .then((startup) => Ca({ startup }))
     .catch(() => {});
 
   for (const slot of [_e.save.main, _e.save.lab])
     if (!slot.desktop?.profiles) slot.desktop = createDesktop(slot);
+  for (const slot of [_e.save.main, _e.save.lab]) {
+    slot.desktop.profiles = slot.desktop.profiles.map(anchorProfile);
+  }
   _e.save.power = "normal";
   Ca({ metrics: sd });
   lastSave = Date.now();
-  if(_e.homeError||_e.bindingError){
-    desktopState().mode="dashboard"
-    Ca({request:{panel:"desktop"}})
+  if (_e.homeError || _e.bindingError) {
+    desktopState().mode = "dashboard";
+    Ca({ request: { panel: "desktop" } });
   }
   window.__idleReceive = receiveHost;
   bx(scheduleSync);
@@ -308,11 +317,11 @@ function startTile(root) {
   document.addEventListener("click", clicks);
   window.__idleReceive = (frame) => {
     if (frame.id !== tileId) return;
-    if(tileId==="hub"){
-      const same=JSON.stringify(currentFrame)===JSON.stringify(frame)
-      currentFrame=frame
-      if(!same)root.render(<Hub frame={frame}/>)
-      return
+    if (tileId === "hub") {
+      const same = JSON.stringify(currentFrame) === JSON.stringify(frame);
+      currentFrame = frame;
+      if (!same) root.render(<Hub frame={frame} />);
+      return;
     }
     paceWindow(frame.fps);
     currentFrame = frame;
@@ -343,6 +352,18 @@ function Tile({ frame }) {
         (frame.spec.bare ? " bare" : "") +
         (sound.reduced ? " reduced" : "")
       }
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (
+          arrows[e.key] &&
+          !e.target.closest("input,textarea,select") &&
+          !e.ctrlKey &&
+          !e.metaKey
+        ) {
+          e.preventDefault();
+          requestTile({ kind: "nudge", key: e.key });
+        }
+      }}
       data-appearance="living"
       data-motion={sound.lightMotion ? "light" : "full"}
       onPointerDownCapture={(e) => {
@@ -379,7 +400,17 @@ function Tile({ frame }) {
           />
         </div>
         {frame.editing && <Grip id={id} />}
-        <TileMenu frame={frame}/>
+        <TileMenu frame={frame} />
+        {frame.guide && <Landing guide={frame.guide} />}
+        {!frame.editing && !frame.spec.locked && (
+          <button
+            className="tileHandle"
+            title="拖曳移動 · Alt 暫停吸附"
+            onPointerDown={(e) => gestureStart(e, false)}
+          >
+            ⠿
+          </button>
+        )}
       </article>
     </div>
   );

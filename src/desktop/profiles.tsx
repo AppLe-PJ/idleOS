@@ -22,9 +22,71 @@ function createDesktop(slot) {
   return { mode: "dashboard", active: _e.save.power === "gaming" ? 1 : 5, profiles };
 }
 const space = () => desktopState().profiles[desktopState().active];
-function changeSpace(patch) {
-  const d = desktopState();
-  changeDesktop({ profiles: d.profiles.map((p, i) => (i === d.active ? { ...p, ...patch } : p)) });
+// Convert implicit V0.4.0 flow positions to fixed per-monitor offsets once.
+// From this point adding a tile never runs the packing algorithm on its peers.
+function anchorProfile(profile) {
+  const tiles = { ...profile.tiles };
+  const ids = profile.enabled.filter((id) => allIds.includes(id));
+  const fallback = placeTiles(ids, profile);
+  for (const id of ids) {
+    const current = tiles[id] ?? {};
+    const screen = findDisplay(current.monitor);
+    tiles[id] = {
+      ...current,
+      x: current.x ?? fallback[id].x,
+      y: current.y ?? fallback[id].y,
+      monitor: current.monitor ?? screen.name,
+    };
+  }
+  const snapMode =
+    profile.snapMode ??
+    (profile.snap === false ? "free" : profile.snap === true ? "grid" : "smart");
+  const result = { ...profile, enabled: ids, tiles, snapMode };
+  return { ...result, checkpoint: profile.checkpoint ?? snapshotSpace(result) };
+}
+function snapshotSpace(p) {
+  return { enabled: p.enabled, tiles: p.tiles, performance: p.performance, snapMode: p.snapMode };
+}
+function changeSpace(patch, direction = 0) {
+  const d = desktopState(),
+    p = space();
+  let next = { ...p, ...patch };
+  if (patch.enabled) next = anchorProfile(next);
+  if (patch.checkpoint || patch.name) {
+    editHistory.set(next, stackFor(p));
+  } else {
+    const previous = recordEdit(p, next, direction);
+    if (direction) {
+      next = { ...p, ...snapshotSpace(previous) };
+      editHistory.set(next, stackFor(p));
+    }
+  }
+  changeDesktop({ profiles: d.profiles.map((old, i) => (i === d.active ? next : old)) });
+}
+function arrangeSpace() {
+  const p = space(),
+    tiles = { ...p.tiles },
+    positions = placeTiles(p.enabled);
+  for (const id of p.enabled)
+    if (!tiles[id]?.locked) tiles[id] = { ...tiles[id], ...positions[id] };
+  changeSpace({ tiles });
+}
+function findMissing() {
+  const tiles = { ...space().tiles };
+  for (const id of space().enabled) {
+    const s = tileSpec(id),
+      d = findDisplay(s.monitor),
+      layout = layoutOf(id, s);
+    tiles[id] = {
+      ...tiles[id],
+      monitor: d.name,
+      x: (layout.x - d.left) / d.scale,
+      y: (layout.y - d.top) / d.scale,
+    };
+  }
+  changeSpace({ tiles });
+  editDesktop(true);
+  forceLayout();
 }
 async function activate(index) {
   const owner = gs();
@@ -53,7 +115,10 @@ function ProfileControls() {
           ? structuredClone(p)
           : { enabled: [], tiles: {}, performance: "balanced" };
       changeDesktop({
-        profiles: [...d.profiles, { ...next, builtin: false, name }],
+        profiles: [
+          ...d.profiles,
+          anchorProfile({ ...next, checkpoint: null, builtin: false, name }),
+        ],
         active: d.profiles.length,
       });
     }
