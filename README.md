@@ -1,6 +1,6 @@
-# IDLE.OS 0.4.2 · Magnetic Widgets
+# IDLE.OS 0.4.3 · Interaction Polish
 
-[Windows x64 測試版](releases/0.4.2/IDLE.OS-0.4.2-Windows-x64.zip) · [HTML 遊戲與美術檢閱](releases/0.4.2/IDLE.OS-0.4.2-HTML.zip) · [桌面模式與存檔復原](releases/0.4.2/Desktop.md) · [QA 與未驗證項目](releases/0.4.2/QA.md) · [更新紀錄](CHANGELOG.md) · [數值與模擬](BALANCE.md)
+[Windows x64 測試版](releases/0.4.3/IDLE.OS-0.4.3-Windows-x64.zip) · [HTML 遊戲與美術檢閱](releases/0.4.3/IDLE.OS-0.4.3-HTML.zip) · [桌面模式與存檔復原](releases/0.4.3/Desktop.md) · [QA 與未驗證項目](releases/0.4.3/QA.md) · [更新紀錄](CHANGELOG.md) · [數值與模擬](BALANCE.md)
 
 Windows 11 請解壓後開啟 **idle-os.exe**，按「前往桌面」試用獨立視窗。按 **Ctrl + Alt + E** 編輯，按 **Ctrl + Alt + I** 回到主介面並解除目前配置的穿透。點系統匣圖示返回主介面，右鍵可完全結束。這份 Windows 測試版已交叉編譯，尚待實機驗證。升級前請完全關閉舊版並備份資料庫。
 
@@ -8,9 +8,9 @@ HTML ZIP 解壓後開啟 **IDLE.OS.html** 遊玩，或開啟 **IDLE.OS-Art.html*
 
 ### 磁吸群組
 
-![群組控制條](releases/0.4.2/GroupBar.png)
+![群組控制條](releases/0.4.3/GroupBar.png)
 
-拖把手移動整組，拖單一元件可拆出。智慧吸附下，靠近邊緣會提示加入，對準另一個元件中央會提示交換。放開確認，按住 Alt 可自由放置。按控制條的「返回」回到主介面。保留 [0.4.1 測試包](releases/0.4.1/)。
+在桌面拖動元件的非操作表面可移動整組。要拆出單件，拖右下角四點。按住 Alt 略過磁吸，按「返回」回到主介面。在工作台按「編輯佈局」，將一件拖到另一件上，出現兩個交換框後放開。保留 [0.4.2 測試包](releases/0.4.2/)。
 
 ### 從 0.4.0 升級
 
