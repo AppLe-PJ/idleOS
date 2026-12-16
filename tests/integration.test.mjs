@@ -65,11 +65,11 @@ async function bounds(p) {
   );
   assert.deepEqual(errors, []);
 }
-for (const version of ["0.3", "0.3.1", "0.3.2"])
+for (const version of ["0.3", "0.3.1", "0.3.2", "0.4.0"])
   test("migrate actual " + version + " HTML with both slots", () =>
     visit(
-      version === "0.3.2"
-        ? "releases/0.3.2/IDLE.OS.html"
+      ["0.3.2", "0.4.0"].includes(version)
+        ? "releases/" + version + "/IDLE.OS.html"
         : "releases/IDLE.OS-V" + version + ".html",
       async (p, read, reload) => {
         await p.getByTestId("core").getByText("升級").click();
@@ -84,7 +84,13 @@ for (const version of ["0.3", "0.3.1", "0.3.2"])
         await p.getByTitle("暫停運算").click();
         const saved = await read();
         assert.deepEqual(
-          await p.evaluate(() => JSON.parse(localStorage["idle.os.before-desktop"])),
+          await p.evaluate(
+            (v) =>
+              JSON.parse(
+                localStorage[v === "0.4.0" ? "idle.os.before-qol" : "idle.os.before-desktop"],
+              ),
+            version,
+          ),
           old,
         );
         assert.equal(saved.main.game.core, 2);
@@ -132,6 +138,15 @@ test("locked preview, independent outfits, automatic highest and reload", () =>
     assert(await p.getByText("套用外觀").isDisabled());
     assert.equal(await p.locator('.swatch [data-mk="6"]').count(), 1);
     await p.keyboard.press("Escape");
+    // Start one point below an unlock, then check rapid interactions across a reload.
+    await p.getByTitle("暫停運算").click();
+    await p.addInitScript((k) => {
+      if(sessionStorage.seeded)return;sessionStorage.seeded="true";
+      const s = JSON.parse(localStorage[k]);
+      s.main.game.bond = 4;
+      localStorage[k] = JSON.stringify(s);
+    }, key);
+    await p.reload();
     for (let i = 0; i < 5; i++) await p.getByTitle("跟小芽打招呼").click();
     await open();
     await p.getByTitle("Origin").click();

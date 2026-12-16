@@ -1,4 +1,14 @@
 const balance = {
+  care: {
+    cooldown: 30 * 60000,
+    interval: 30 * 60000,
+    pet: 3,
+    company: 4,
+    focus: 2,
+    study: 1,
+    flower: 1,
+    total: 8.3,
+  },
   levels: 100,
   overflowSeconds: 21600,
   upgradePower: 3.3,

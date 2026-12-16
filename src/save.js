@@ -38,6 +38,13 @@ async function loadSave() {
     localStorage.getItem("idle.os.before-desktop") === null
   )
     localStorage.setItem("idle.os.before-desktop", a);
+  if (
+    a &&
+    !native &&
+    JSON.parse(a).desktopVersion === 1 &&
+    localStorage.getItem("idle.os.before-qol") === null
+  )
+    localStorage.setItem("idle.os.before-qol", a);
   const result = a
     ? migrate(a)
     : {
@@ -49,7 +56,7 @@ async function loadSave() {
         pin: !0,
         sound: preferences,
       };
-  return { ...result, desktopVersion: 1 };
+  return { ...result, desktopVersion: 2 };
 }
 function migrate(a) {
   const i = JSON.parse(a);

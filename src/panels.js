@@ -268,7 +268,7 @@ function Panels({ panel: a, close: i, open: r }) {
                 }),
                 c.jsxs("p", {
                   children: [
-                    "IDLE.OS v0.4.0 · ",
+                    "IDLE.OS v0.4.1 · ",
                     native ? "Windows" : "網頁版不支援系統取樣與視窗置頂",
                   ],
                 }),

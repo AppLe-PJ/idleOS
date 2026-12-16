@@ -137,7 +137,12 @@ function dispatch(a) {
         "core",
         r.energy > i.energy ? "+" + Math.round(r.energy - i.energy) : "已滿",
       ),
-    a.type === "pet" && feedback("friend", "companion", "♡"),
+    a.type === "pet" &&
+      feedback(
+        "friend",
+        "companion",
+        r.bond > i.bond ? "成長 +" + Number((r.bond - i.bond).toFixed(2)) : "♡",
+      ),
     a.type === "pause" && feedback("switch", "processor"),
     a.type === "boost" && feedback("gain", "pulse"),
     a.type === "upgrade" && feedback("upgrade", a.key),

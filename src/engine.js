@@ -16,7 +16,7 @@ const techs = [
     { name: "空間折疊", detail: "能源與資料容量再翻倍", cost: 580, deps: [13] },
     { name: "專注採集", detail: "每回專注完成時得到 1 顆結晶", cost: 195, deps: [12] },
     { name: "訊號解碼", detail: "每次收到的隨機獎勵加倍", cost: 65, deps: [0] },
-    { name: "共感學習", detail: "小芽互動成長值加倍", cost: 315, deps: [15] },
+    { name: "共感學習", detail: "每次有效互動成長 +0.3，仍受每日上限限制", cost: 315, deps: [15] },
     { name: "滿載回充", detail: "自動將溢出能源轉入電容", cost: 170, deps: [16] },
     { name: "脈衝調度", detail: "脈衝冷卻從 120 縮短到 60 秒", cost: 820, deps: [5] },
   ],
@@ -256,13 +256,15 @@ function act(a, i) {
         : a;
     case "plant":
       return a.crystals >= seedCost(a)
-        ? {
-            ...a,
-            crystals: a.crystals - seedCost(a),
-            flower: a.blooms % 6,
-            blooms: a.blooms + 1,
-            bond: a.bond + 3,
-          }
+        ? rewardCare(
+            {
+              ...a,
+              crystals: a.crystals - seedCost(a),
+              flower: a.blooms % 6,
+              blooms: a.blooms + 1,
+            },
+            "flower",
+          )
         : a;
     case "claim": {
       if (a.signal < 0) return a;
@@ -282,10 +284,7 @@ function act(a, i) {
         : { ...a, ...f, received: a.received + 1, signal: -1, nextSignal: a.at + 9e4 };
     }
     case "pet":
-      return {
-        ...a,
-        bond: a.bond + m.bond + (a.flower === 4 ? 2 : 1) * (a.tech.includes(17) ? 2 : 1),
-      };
+      return petSprout(a);
     case "pause":
       return { ...a, paused: !a.paused };
     case "upgrade": {

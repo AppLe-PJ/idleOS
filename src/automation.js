@@ -36,11 +36,13 @@ function advance(game, now) {
     g = produce(g, next, elapsed(next) - elapsed(g.at));
     if (g.timer.end && g.at >= g.timer.end) {
       g.crystals += Number(g.tech.includes(15)) + modifiers(g.tech).focus;
+      if (g.timer.minutes >= 15) g = rewardCare(g, "focus");
       g.focusMinutes += g.timer.minutes;
       g.timer = { ...g.timer, done: g.timer.done + 1, end: 0, left: g.timer.minutes * 60 };
     }
     if (g.job && g.at >= g.job.end) g = complete(g, g.job.id);
   }
+  if (!away) g = company(g, game.at);
   if (away) {
     g.lastAway = (now - game.at) / 1000;
     g.lastEffective = elapsed(now);
@@ -48,6 +50,7 @@ function advance(game, now) {
   return g;
 }
 function complete(g, id) {
+  if ((g.tech.length + 1) % 10 === 0) g = rewardCare(g, "study");
   return {
     ...g,
     tech: [...g.tech, id],
@@ -99,6 +102,8 @@ function reconstruct(g) {
     flower: g.flower,
     blooms: g.blooms,
     bond: g.bond,
+    care: g.care,
+    happyUntil: g.happyUntil,
     skins: g.skins,
     collection: Object.fromEntries(
       devices.map((d) => [d, Math.max(g.collection[d] || 0, tier(g, d))]),

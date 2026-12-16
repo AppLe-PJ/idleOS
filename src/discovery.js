@@ -1,7 +1,7 @@
 const goals = (a) => [
   ["升級能源核心", a.core, 3],
   ["完成首次研究", a.tech.length, 1],
-  ["與小芽互動", a.bond, 5],
+  ["小芽成長", a.bond, 5],
   ["擴充儲存空間", a.storage, 3],
   ["升級處理器", a.processor, 3],
   ["研發結晶合成", +a.tech.includes(11), 1],
@@ -80,7 +80,7 @@ const Qy = [
     "運算上限 +25%",
     "手動充能翻倍",
     "合成多 1 顆",
-    "互動成長翻倍",
+    "有效互動成長 +0.1",
     "增幅耗能減半",
   ],
   X3 = [
@@ -136,7 +136,12 @@ function Journal({ g: a }) {
         children: ["培育", od[a.blooms % 6], " · ", seedCost(a), " 結晶"],
       }),
       c.jsx("small", {
-        children: "用合成器製作結晶。每次開花，小芽成長 +3。每季培育費增加 2。",
+        children: "用合成器製作結晶。每日首次開花成長 +1，每季培育費增加 2。",
+      }),
+      c.jsx("p", { children: growthReport(a) }),
+      c.jsx("small", {
+        children:
+          "撫摸與聊天隨時都能逗小芽開心。互動每 30 分鐘獎勵一次，今日首次 +1，其後 +0.5，每日最多 3。陪伴每半小時 +1，最多 4。完成至少 15 分鐘專注 +1，最多 2。每十項研究 +1，每日一次。",
       }),
       c.jsx("h3", { children: "設備圖鑑" }),
       c.jsx("small", {

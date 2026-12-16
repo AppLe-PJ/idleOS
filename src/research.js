@@ -58,7 +58,10 @@ function track(branch, root, list) {
       deps: [i ? list[i - 1][0] : root],
       cost: Math.round(100 + balance.dataScale * i ** 2),
       seconds: Math.round(balance.firstSeconds + balance.researchSeconds * i ** 1.55),
-      detail: effectLabels[effect] + (amount ? " +" + amount : ""),
+      detail:
+        effect === "bond"
+          ? "有效互動成長 +" + amount / 10 + "，受每日上限限制"
+          : effectLabels[effect] + (amount ? " +" + amount : ""),
     };
   });
 }
