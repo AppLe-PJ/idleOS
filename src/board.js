@@ -39,23 +39,71 @@ function Board({ edit: a, open: i, sample: r }) {
       unlocked(Q, h),
     ),
     j = _.join(),
-    L = k.useMemo(() => place(_, p.layouts[A], z, live), [j, p, A]);
+    L = k.useMemo(
+      () =>
+        place(_, (renderedBoards.get(p) ?? p.layouts)[A], z, live).map((cell) => ({
+          ...cell,
+          static: !!p.locks?.[cell.i],
+        })),
+      [j, p, A],
+    );
+  const [revision, rollback] = k.useState(0);
+  const history = stackFor(p);
+  k.useLayoutEffect(() => {
+    if (x) renderedBoards.set(p, { ...(renderedBoards.get(p) ?? p.layouts), [A]: cells(L) });
+  }, [L, p, A, x]);
   // Leave room for the native toolbar and the two default desktop widgets.
   const rowLimit = g
     ? Math.max(39, Math.floor(((height * 100) / o.sound.scale - 76 - 7 * E) / 8))
     : 80;
   const rowHeight = Math.min(rowLimit, Math.max(49, Math.round((x + E) / z - E)));
-  function B(Q) {
-    const et = Q.map(({ i: ut, x: yt, y: I, w: P, h: Nt }) => ({
-      i: ut,
-      x: yt,
-      y: I,
-      w: P,
-      h: Nt,
-    }));
-    JSON.stringify(et) !== JSON.stringify(p.layouts[A]) &&
-      boardChange({ layouts: { ...p.layouts, [A]: et } });
+  function previewGrid(layout, old, item) {
+    v.current?.classList.toggle("invalidDrop", gridBlocked(item, L, z));
   }
+  function settle(layout, old, item) {
+    v.current?.classList.remove("invalidDrop");
+    if (!item || gridBlocked(item, L, z) || p.locks?.[item.i]) {
+      rollback((n) => n + 1);
+      toast("位置已占用或鎖定，保留原位", 1500);
+      return;
+    }
+    const next = cells(L.map((r) => (r.i === item.i ? item : r)));
+    if (JSON.stringify(next) !== JSON.stringify(cells(L)))
+      boardChange({ layouts: { ...(renderedBoards.get(p) ?? p.layouts), [A]: next } });
+  }
+  function nudge(e, id) {
+    if (!a || !arrows[e.key] || e.target !== e.currentTarget || p.locks?.[id]) return;
+    e.preventDefault();
+    const [dx, dy] = arrows[e.key],
+      old = L.find((t) => t.i === id);
+    settle(null, old, { ...old, x: old.x + dx, y: old.y + dy });
+  }
+  const tools = c.jsxs("div", {
+    className: "gridTools",
+    children: [
+      c.jsx("button", {
+        className: "soft",
+        onClick: () => boardChange({}, -1),
+        disabled: !history.past.length,
+        children: "復原",
+      }),
+      c.jsx("button", {
+        className: "soft",
+        onClick: () => boardChange({}, 1),
+        disabled: !history.future.length,
+        children: "重做",
+      }),
+      c.jsx("button", {
+        className: "soft",
+        onClick: () =>
+          boardChange({
+            layouts: { ...renderedBoards.get(p), [A]: cells(L.filter((item) => item.static)) },
+          }),
+        children: "自動排列",
+      }),
+      c.jsx("small", { children: "選取後用方向鍵微調，紅色落點無法放置" }),
+    ],
+  });
   return c.jsx("div", {
     ref: v,
     className: a ? "editing" : "",
@@ -69,18 +117,16 @@ function Board({ edit: a, open: i, sample: r }) {
         : x > 0 &&
           c.jsxs(c.Fragment, {
             children: [
-              a &&
-                c.jsx("button", {
-                  className: "arrange soft",
-                  onClick: () => boardChange({ layouts: { ...p.layouts, [A]: [] } }),
-                  children: "自動排列",
-                }),
+              a && tools,
               c.jsx(
                 t5,
                 {
                   width: x,
                   cols: z,
                   compactType: null,
+                  allowOverlap: true,
+                  onDrag: previewGrid,
+                  onResize: previewGrid,
                   transformScale: o.sound.scale / 100,
                   rowHeight: live ? rowHeight : [47, 50, 54][o.sound.density],
                   margin: [E, E],
@@ -90,25 +136,46 @@ function Board({ edit: a, open: i, sample: r }) {
                   draggableCancel: "button",
                   isDraggable: a,
                   isResizable: a,
-                  onDragStop: B,
-                  onResizeStop: B,
+                  onDragStop: settle,
+                  onResizeStop: settle,
                   children: _.map((Q) =>
                     c.jsx(
                       "div",
                       {
-                        children: c.jsx(live ? LivingCard : Card, {
-                          id: Q,
-                          g: h,
-                          sample: r,
-                          open: i,
-                          edit: a,
-                        }),
+                        tabIndex: a ? 0 : undefined,
+                        onKeyDown: (e) => nudge(e, Q),
+                        children: [
+                          c.jsx(
+                            live ? LivingCard : Card,
+                            {
+                              id: Q,
+                              g: h,
+                              sample: r,
+                              open: i,
+                              edit: a,
+                            },
+                            "card",
+                          ),
+                          a &&
+                            c.jsx(
+                              "button",
+                              {
+                                className: "gridLock",
+                                title: (p.locks?.[Q] ? "解除鎖定" : "鎖定") + ni[Q],
+                                "aria-pressed": !!p.locks?.[Q],
+                                onClick: () =>
+                                  boardChange({ locks: { ...p.locks, [Q]: !p.locks?.[Q] } }),
+                                children: p.locks?.[Q] ? "已鎖" : "鎖定",
+                              },
+                              "lock",
+                            ),
+                        ],
                       },
                       Q,
                     ),
                   ),
                 },
-                A + o.mode + f,
+                A + o.mode + f + revision,
               ),
             ],
           }),

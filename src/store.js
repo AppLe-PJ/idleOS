@@ -224,10 +224,15 @@ function unlocked(a, i) {
 function saveTools(a) {
   modify({ tools: { ..._e.save[gs()].tools, ...a } });
 }
-function boardChange(a) {
+function boardChange(a, direction = 0) {
   const i = _e.save[gs()].boards,
     r = _e.save.mode;
-  modify({ boards: { ...i, [r]: { ...i[r], ...a } } });
+  const board = i[r],
+    layouts = renderedBoards.get(board) ?? board.layouts;
+  const before = { ...board, layouts };
+  editHistory.set(before, stackFor(board));
+  const next = recordEdit(before, { ...before, ...a }, direction);
+  modify({ boards: { ...i, [r]: next } });
 }
 function toggle(a) {
   const i = _e.save[gs()].boards[_e.save.mode],

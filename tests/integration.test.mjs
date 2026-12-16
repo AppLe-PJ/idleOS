@@ -141,7 +141,8 @@ test("locked preview, independent outfits, automatic highest and reload", () =>
     // Start one point below an unlock, then check rapid interactions across a reload.
     await p.getByTitle("暫停運算").click();
     await p.addInitScript((k) => {
-      if(sessionStorage.seeded)return;sessionStorage.seeded="true";
+      if (sessionStorage.seeded) return;
+      sessionStorage.seeded = "true";
       const s = JSON.parse(localStorage[k]);
       s.main.game.bond = 4;
       localStorage[k] = JSON.stringify(s);
@@ -241,4 +242,40 @@ test("desktop fits the two default surfaces at 125% and honors motion off", () =
     );
     await p.reload();
     await p.locator(".desk.reduced .ex-core").waitFor();
+  }));
+test("invalid drops, arrow movement, undo, locks and hiding preserve independent grid cells", () =>
+  visit(path, async (p) => {
+    await p.getByTitle("編輯佈局").click();
+    const core = p.getByTestId("core"),
+      other = p.getByTestId("processor");
+    const pause = () => p.waitForTimeout(420);
+    const initial = await core.boundingBox(),
+      neighbor = await other.boundingBox();
+    await drag(p, core.locator(".cover"), neighbor.x - initial.x, 0);
+    assert.deepEqual(await core.boundingBox(), initial);
+    assert.deepEqual(await other.boundingBox(), neighbor);
+    await drag(p, core.locator("..").locator(".react-resizable-handle"), -78, -78);
+    const frame = core.locator("..");
+    await frame.focus();
+    await p.keyboard.press("ArrowRight");
+    await pause();
+    const moved = await core.boundingBox();
+    assert(moved.x > initial.x);
+    await p.getByRole("button", { name: "復原", exact: true }).click();
+    await pause();
+    assert.equal((await core.boundingBox()).x, initial.x);
+    await p.getByRole("button", { name: "重做", exact: true }).click();
+    await pause();
+    assert.deepEqual(await core.boundingBox(), moved);
+    await frame.locator(".gridLock").click();
+    await frame.focus();
+    await p.keyboard.press("ArrowLeft");
+    await pause();
+    assert.deepEqual(await core.boundingBox(), moved);
+    await core.locator(".cover button").click();
+    await pause();
+    assert.deepEqual(await other.boundingBox(), neighbor);
+    await p.getByRole("button", { name: "復原", exact: true }).click();
+    await pause();
+    assert.deepEqual(await core.boundingBox(), moved);
   }));

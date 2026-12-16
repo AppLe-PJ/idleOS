@@ -166,3 +166,39 @@ html.tileRoot,
   padding: 8px 0;
   z-index: 1;
 }
+.gridTools {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.gridTools small {
+  color: var(--mute);
+}
+.editing .gridLock {
+  position: absolute;
+  bottom: 10px;
+  left: 9px;
+  font-size: 12px;
+  padding: 5px 7px;
+  background: #ffffffed;
+  border-radius: 10px;
+  box-shadow: 0 1px 5px #24375016;
+}
+.gridLock[aria-pressed="true"] {
+  color: #8a593d;
+}
+.editing .react-grid-item:focus-visible {
+  outline: 2px solid #569785;
+  border-radius: 22px;
+}
+.editing.invalidDrop .react-grid-item.react-grid-placeholder {
+  background: #fa9e93aa !important;
+  outline: 2px dashed #bb5040 !important;
+}
+.editing .react-grid-item.react-grid-placeholder {
+  background: #90ceb580;
+  outline: 2px dashed #578c83;
+}
