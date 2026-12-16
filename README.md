@@ -1,10 +1,17 @@
-# IDLE.OS 0.4.0 · Desktop Ecosystem
+# IDLE.OS 0.4.1 · Quality of Life
 
-[Windows x64 測試版](releases/0.4.0/IDLE.OS-0.4.0-Windows-x64.zip) · [HTML 遊戲與美術檢閱](releases/0.4.0/IDLE.OS-0.4.0-HTML.zip) · [桌面模式與存檔復原](releases/0.4.0/Desktop.md) · [QA 與未驗證項目](releases/0.4.0/QA.md) · [更新紀錄](CHANGELOG.md) · [數值與模擬](BALANCE.md)
+[Windows x64 測試版](releases/0.4.1/IDLE.OS-0.4.1-Windows-x64.zip) · [HTML 遊戲與美術檢閱](releases/0.4.1/IDLE.OS-0.4.1-HTML.zip) · [桌面模式與存檔復原](releases/0.4.1/Desktop.md) · [QA 與未驗證項目](releases/0.4.1/QA.md) · [更新紀錄](CHANGELOG.md) · [數值與模擬](BALANCE.md)
 
-Windows 11 請解壓後開啟 **idle-os.exe**，按「桌面模式 → 並行」試用獨立視窗。按 **Ctrl + Alt + E** 編輯。點系統匣圖示返回主介面，右鍵可完全結束。這份 Windows 測試版已交叉編譯，尚待實機驗證。升級前請完全關閉舊版並備份資料庫。
+Windows 11 請解壓後開啟 **idle-os.exe**，按「桌面模式 → 並行」試用獨立視窗。按 **Ctrl + Alt + E** 編輯，按 **Ctrl + Alt + I** 回到主介面並解除目前配置的穿透。點系統匣圖示返回主介面，右鍵可完全結束。這份 Windows 測試版已交叉編譯，尚待實機驗證。升級前請完全關閉舊版並備份資料庫。
 
 HTML ZIP 解壓後開啟 **IDLE.OS.html** 遊玩，或開啟 **IDLE.OS-Art.html** 檢閱元件。請先下載，GitHub Raw 可能只顯示程式碼。網頁的「精簡預覽」僅在同一頁切換佈局，沒有 Windows 視窗、系統匣或全域快捷鍵。若要接續舊 HTML 進度，請先看下方「存檔與相容性」。
+
+### 從 0.4.0 升級
+
+- 桌面可用浮動 Logo 或元件右鍵選單回到主介面。靜默模式可用返回快捷鍵或系統匣。
+- 桌面預設智慧吸附。自由拖動時按住 Alt 可暫停吸附。桌面允許重疊，工作台若碰撞會退回原位。支援方向鍵、復原、重做、記住配置與尋回元件。
+- 小芽可隨時互動，永久成長獎勵有冷卻與每日上限。開啟花園可查看今天的成長與下次獎勵。詳見 [平衡與模擬](BALANCE.md)。
+- 保存 [V0.4.0 穩定版](releases/0.4.0/)。新版本首次讀取 0.4.0 舊進度會分別寫入 Windows 的 before_qol 表或網頁的 idle.os.before-qol。詳見[復原說明](releases/0.4.1/Desktop.md)。
 
 ![工作台與小芽](releases/0.3.2/Living.png)
 
