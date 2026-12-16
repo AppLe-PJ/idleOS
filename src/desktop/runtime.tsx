@@ -171,7 +171,7 @@ async function publish() {
           layout,
           frame: {
             id,
-            guide: guides.get(id),
+
             effect: tileEffects.get(id),
             epoch: generation,
             n,
@@ -190,8 +190,7 @@ async function publish() {
         };
       });
       items.push(...bars());
-      for (const item of items)
-        if (liveOffsets.has(item.id)) Object.assign(item.layout, liveOffsets.get(item.id));
+
       if (showCenter()) items.push(hubSurface());
       tileEffects.clear();
       if (!items.length && visible === lastVisible && !previousCount) continue;
@@ -262,6 +261,9 @@ async function quitDesktop() {
 function receiveHost(event) {
   if (_e.quitting) return;
   switch (event.kind) {
+    case "motion":
+      if (changes.get(event.id)?.token === event.token) remember(event.id, false, event.bounds);
+      break;
     case "gesture":
       beginMove(event);
       break;
@@ -316,7 +318,7 @@ async function startHost() {
   lastSave = Date.now();
   if (_e.homeError || _e.bindingError) {
     desktopState().mode = "dashboard";
-    Ca({ request: { panel: "desktop" } });
+    Ca({ request: { panel: "desktopSettings" } });
   }
   window.__idleReceive = receiveHost;
   bx(scheduleSync);
@@ -386,22 +388,14 @@ function Tile({ frame }) {
       data-motion={sound.lightMotion ? "light" : "full"}
       onPointerDown={(e) => {
         if (
-          frame.editing ||
-          frame.spec.locked ||
+          (frame.spec.locked && !frame.editing) ||
           e.defaultPrevented ||
           e.target.closest(
-            "button,input,textarea,form,select,label,a,[role=button],[role=switch],.widgetMenu",
+            "button,input,textarea,form,select,label,a,[contenteditable],[role=button],[role=switch],[role=slider],.widgetMenu",
           )
         )
           return;
-        const blank = e.target.matches(".tile,.ex,.piece");
-        gestureStart(e, false, blank && !!frame.spec.group);
-      }}
-      onPointerDownCapture={(e) => {
-        if (!frame.editing && !frame.spec.locked && e.altKey) {
-          e.stopPropagation();
-          gestureStart(e, e.shiftKey);
-        }
+        gestureStart(e, false, !!frame.spec.group);
       }}
       style={{
         "--tone": sound.hue,
@@ -432,14 +426,19 @@ function Tile({ frame }) {
         </div>
         {frame.editing && <Grip id={id} />}
         <TileMenu frame={frame} />
-        {frame.guide && <Landing guide={frame.guide} />}
-        {!frame.editing && !frame.spec.locked && (
+
+        {(frame.editing || !frame.spec.locked) && (
           <button
             className="tileHandle"
-            title="拖曳移動 · Alt 暫停吸附"
+            title="拆出單一元件 · Alt 暫停吸附"
+            data-edit={frame.editing}
             onPointerDown={(e) => gestureStart(e, false)}
           >
-            ⠿
+            <svg width="14" height="14" fill="currentColor">
+              {[4, 10].flatMap((x) =>
+                [4, 10].map((y) => <circle key={x + "-" + y} cx={x} cy={y} r="1.65" />),
+              )}
+            </svg>
           </button>
         )}
       </article>

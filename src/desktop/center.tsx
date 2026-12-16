@@ -13,7 +13,7 @@ function home() {
 }
 function chooseMode(mode) {
   if (["desktop", "silent"].includes(mode) && !_e.save.os["seen" + mode]) {
-    present("desktop");
+    present("desktopSettings");
     Ca({ intro: mode });
   } else changeMode(mode);
 }
@@ -165,7 +165,7 @@ function Hub({ frame: f }) {
             返回主介面
           </button>
           <div className="hubActions">
-            <button onClick={() => send("edit")}>編輯桌面</button>
+            <button onClick={() => send("edit")}>編輯佈局</button>
             <button onClick={() => send("space")}>新增元件</button>
             <button onClick={() => send("hideAll")}>隱藏全部元件</button>
             <button onClick={() => send("recover")}>恢復滑鼠</button>
@@ -251,7 +251,7 @@ function TileMenu({ frame }) {
       <button autoFocus onClick={() => requestTile({ kind: "home" })}>
         返回主介面
       </button>
-      <button onClick={() => requestTile({ kind: "edit" })}>編輯桌面</button>
+      <button onClick={() => requestTile({ kind: "edit" })}>編輯佈局</button>
       <button>取消</button>
     </div>
   );

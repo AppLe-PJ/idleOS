@@ -12,7 +12,8 @@ test("controller, widget menu and system recovery routes reach Dashboard from ev
       assert(data.screen.visible);
       assert.equal(data.screen.items.length, 0);
     };
-    await main.getByTitle("桌面模式").click();
+    await main.getByTitle("設定", { exact: true }).click();
+    await main.getByText("桌面設定", { exact: true }).click();
     assert.equal(await main.getByLabel("返回快捷鍵").inputValue(), "I");
     assert(calls.some((c) => c.cmd === "bind_edit" && c.args.home && c.args.key === "I"));
     await main.getByLabel("返回快捷鍵").selectOption("K");
@@ -37,14 +38,16 @@ test("controller, widget menu and system recovery routes reach Dashboard from ev
     assert.equal(center().frame.performance, "minimal");
     await hub.getByText("返回主介面").click();
     await dashboard();
-    await main.getByTitle("桌面模式").click();
+    await main.getByTitle("設定", { exact: true }).click();
+    await main.getByText("桌面設定", { exact: true }).click();
     await btn("並行").click();
     await tick();
     const sprout = await add("companion");
     await sprout.getByTestId("companion").click({ button: "right" });
     await sprout.getByText("返回主介面", { exact: true }).click();
     await dashboard();
-    await main.getByTitle("桌面模式").click();
+    await main.getByTitle("設定", { exact: true }).click();
+    await main.getByText("桌面設定", { exact: true }).click();
     await btn("靜默").click();
     await btn("進入靜默").click();
     await tick();

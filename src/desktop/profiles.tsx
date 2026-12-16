@@ -193,7 +193,6 @@ function ProfileControls() {
           <button disabled={action !== "刪除" && invalid}>確認{action}</button>
         </form>
       )}
-      <PowerControls />
     </div>
   );
 }

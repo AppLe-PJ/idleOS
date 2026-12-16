@@ -26,8 +26,49 @@ function dimensions(id) {
   const [w, h, mw = w, mh = h] = livingSizes[id];
   return { minW: mw * 68 - 2, minH: mh * 68 - 2 };
 }
-const changes = new Map(),
-  guides = new Map();
+const changes = new Map();
+// Geometry travels separately from game snapshots. The OS feeds native moves;
+// border resizes without an explicit gesture use a one-shot measurement loop.
+function nextMeasure(g) {
+  if (!g.token) g.timer = setTimeout(() => remember(g.id), 16);
+}
+function paintDrag(g, moves = [], shades = []) {
+  const key = JSON.stringify([moves, shades]);
+  if (g.lastPaint === key) return;
+  g.lastPaint = key;
+  W("drag_frame", { moves, shades }).catch(() => {});
+}
+function previewRects(r, peer, guide, exchange) {
+  const scale = onScreen(r).scale;
+  const strokes = [];
+  const line = (x, y, w, h, alpha = 110) =>
+    strokes.push({
+      x: Math.round(x),
+      y: Math.round(y),
+      w: Math.max(1, Math.round(w)),
+      h: Math.max(1, Math.round(h)),
+      alpha,
+    });
+  const outline = (q, n) => {
+    const { x, y, w, h } = q;
+    line(x, y, w, n);
+    line(x, y + h - n, w, n);
+    line(x, y, n, h);
+    line(x + w - n, y, n, h);
+  };
+  line(r.x, r.y, r.w, r.h, 35);
+  outline(r, Math.ceil(scale));
+  if (peer) outline(peer, Math.ceil(3 * scale));
+  if (exchange) line(exchange.x, exchange.y, exchange.w, exchange.h, 50);
+  const t = peer ?? r;
+  const left = Math.min(r.x, t.x) - 10 * scale,
+    top = Math.min(r.y, t.y) - 10 * scale;
+  if (guide.x != null)
+    line(r.x + guide.x * scale, top, scale, Math.max(r.y + r.h, t.y + t.h) - top + 10 * scale);
+  if (guide.y != null)
+    line(left, r.y + guide.y * scale, Math.max(r.x + r.w, t.x + t.w) - left + 10 * scale, scale);
+  return strokes;
+}
 function beginMove(event) {
   const id = event.id;
   const bundle = event.group || id.startsWith("bar") ? groupDrag(event) : null;
@@ -35,13 +76,14 @@ function beginMove(event) {
   clearTimeout(changes.get(id)?.timer);
   const gesture = {
     ...event,
+    blockedGroup: event.group && !bundle && !!tileSpec(id).group,
     bundle,
     epoch: generation,
     origin:
       bundle?.rects.get(id) ?? (id === "hub" ? hubSurface().layout : layoutOf(id, tileSpec(id))),
   };
   changes.set(id, gesture);
-  gesture.timer = setTimeout(() => remember(id), 45);
+  nextMeasure(gesture);
 }
 function borderResize({ id, width, height }) {
   if (liveOffsets.has(id) || changes.has(id) || !tileList().includes(id)) return;
@@ -49,12 +91,12 @@ function borderResize({ id, width, height }) {
   if (!prev.locked && !prev.pass && (prev.w !== width || prev.h !== height))
     beginMove({ id, resize: true });
 }
-async function remember(id, finish = false) {
+async function remember(id, finish = false, sample = null) {
   const gesture = changes.get(id);
   if (!gesture) return;
   clearTimeout(gesture.timer);
   const serial = (gesture.serial = (gesture.serial ?? 0) + 1);
-  const b = await W("measure_tile", { id, dragging: true }).catch(() => null);
+  const b = sample ?? (await W("measure_tile", { id, dragging: true }).catch(() => null));
   if (gesture.serial !== serial || gesture !== changes.get(id)) return;
   if (
     !b?.w ||
@@ -65,7 +107,7 @@ async function remember(id, finish = false) {
     changes.delete(id);
     liveOffsets.clear();
     scheduleSync();
-    guides.delete(id);
+    paintDrag(gesture);
     return;
   }
   const prev = gesture.origin;
@@ -73,7 +115,7 @@ async function remember(id, finish = false) {
   if (space().docked && !gesture.resize && !gesture.started) {
     gesture.started = Math.hypot(b.x - prev.x, b.y - prev.y) >= 5 * onScreen(prev).scale;
     if (!gesture.started) {
-      if (held) gesture.timer = setTimeout(() => remember(id), 40);
+      if (held) nextMeasure(gesture);
       else {
         changes.delete(id);
         revisions.set(id, (revisions.get(id) ?? 0) + 1);
@@ -82,32 +124,55 @@ async function remember(id, finish = false) {
       return;
     }
   }
+  if (gesture.blockedGroup) {
+    if (held) nextMeasure(gesture);
+    else {
+      changes.delete(id);
+      revisions.set(id, (revisions.get(id) ?? 0) + 1);
+      scheduleSync();
+    }
+    return;
+  }
   if (gesture.bundle) {
     if (!held) {
       liveOffsets.clear();
       changes.delete(id);
-      revisions.set(id, (revisions.get(id) ?? 0) + 1);
+      for (const key of gesture.bundle.rects.keys())
+        revisions.set(key, (revisions.get(key) ?? 0) + 1);
     }
     translateGroup(gesture, b, held);
     if (held) {
-      scheduleSync();
-      gesture.timer = setTimeout(() => remember(id), 40);
+      paintDrag(
+        gesture,
+        [...liveOffsets].map(([id, r]) => ({ id, ...r })),
+      );
+      nextMeasure(gesture);
     }
     return;
   }
-  const magnetic = id !== "hub" && !gesture.resize && space().docked;
-  const { pos, guide, tiles } = magnetic ? magnet(id, b, gesture) : dropPosition(id, b, gesture);
-  if (b.held && !finish) {
-    if (id !== "hub" && JSON.stringify(guides.get(id)) !== JSON.stringify(guide)) {
-      guides.set(id, guide);
-      scheduleSync();
+  const magnetic = id !== "hub" && !gesture.resize;
+  const result = magnetic ? magnet(id, b, gesture) : dropPosition(id, b, gesture);
+  if (held) {
+    if (id !== "hub") {
+      const rect = result.preview ?? layoutOf(id, { ...tileSpec(id), ...result.pos });
+      paintDrag(gesture, [], previewRects(rect, result.target, result.guide, result.exchange));
     }
-    gesture.timer = setTimeout(() => remember(id), 40);
+    gesture.layout = space().tiles;
+    gesture.lastResult = result;
+    gesture.alt = b.alt;
+    nextMeasure(gesture);
     return;
   }
+  const { tiles, pos } =
+    magnetic &&
+    gesture.layout === space().tiles &&
+    gesture.lastResult?.target &&
+    gesture.alt === b.alt
+      ? gesture.lastResult
+      : result;
   changes.delete(id);
-  guides.delete(id);
-  if (prev.x === b.x && prev.y === b.y && prev.w === b.w && prev.h === b.h) {
+  if (gesture.lastPaint) paintDrag(gesture);
+  if (!gesture.lastResult && prev.x === b.x && prev.y === b.y && prev.w === b.w && prev.h === b.h) {
     scheduleSync();
     return;
   }
@@ -116,26 +181,14 @@ async function remember(id, finish = false) {
   if (id === "hub") {
     const { monitor, x, y } = pos;
     changeDesktop({ center: { ...desktopState().center, monitor, x, y } });
-  } else if (magnetic) changeSpace({ tiles });
+  } else if (magnetic)
+    changeSpace({ tiles, placed: true, docked: space().docked || !!tiles[id].group });
   else {
     patchTile(id, pos);
   }
 }
 async function finishMoves() {
   await Promise.all([...changes.keys()].map((id) => remember(id, true)));
-}
-function Landing({ guide }) {
-  return (
-    <div className="landing">
-      {guide.x !== null && (
-        <i style={{ left: "min(calc(100% - 2px), " + Math.max(0, guide.x - 7) + "px)" }} />
-      )}
-      {guide.y !== null && (
-        <b style={{ top: "min(calc(100% - 2px), " + Math.max(0, guide.y - 7) + "px)" }} />
-      )}
-      <output>{guide.label}</output>
-    </div>
-  );
 }
 function desktopPreference(patch) {
   Ca({ save: { ..._e.save, os: { ..._e.save.os, ...patch } } });
@@ -179,6 +232,9 @@ function tray(action) {
       changeDesktop({ hideCenter: false, center: {} });
       changeMode("desktop");
       break;
+    case "toggle":
+      tray(hasTiles() ? "hide" : "show");
+      break;
     case "hide":
       changeMode(hasMain() ? "dashboard" : "silent");
       break;
@@ -200,7 +256,7 @@ function tray(action) {
       present("settings");
       break;
     case "performance":
-      present("desktop");
+      present("desktopSettings");
       break;
     case "gaming":
       activate(1);
@@ -224,7 +280,7 @@ function gestureStart(e, resize, group = false) {
 }
 function Grip({ id }) {
   return (
-    <div className="tileGrip" onPointerDown={(e) => gestureStart(e, false)}>
+    <div className="tileGrip">
       <span>{ni[id]}</span>
       <button
         title="移除元件"
@@ -245,26 +301,28 @@ function Grip({ id }) {
     </div>
   );
 }
-function TileOptions({ id, g }) {
+function TileOptions({ id, g, prefs }) {
   const s = tileSpec(id);
   const { minW, minH } = dimensions(id);
   return (
     <div className="tileOptions">
-      <label>
-        顯示器{" "}
-        <select
-          aria-label="顯示器"
-          value={findDisplay(s.monitor).name}
-          onChange={(e) => patchTile(id, { monitor: e.target.value, x: 16, y: 16 })}
-        >
-          {deskScreens.map((d, i) => (
-            <option key={i} value={d.name}>
-              {i + 1} · {d.name} · {Math.round(d.scale * 100)}%
-            </option>
-          ))}
-        </select>
-      </label>
-      {id === "companion" && (
+      {!prefs && (
+        <label>
+          顯示器{" "}
+          <select
+            aria-label="顯示器"
+            value={findDisplay(s.monitor).name}
+            onChange={(e) => patchTile(id, { monitor: e.target.value, x: 16, y: 16 })}
+          >
+            {deskScreens.map((d, i) => (
+              <option key={i} value={d.name}>
+                {i + 1} · {d.name} · {Math.round(d.scale * 100)}%
+              </option>
+            ))}
+          </select>
+        </label>
+      )}{" "}
+      {prefs && id === "companion" && (
         <div className="edge">
           <button
             className="soft"
@@ -283,72 +341,79 @@ function TileOptions({ id, g }) {
         </div>
       )}
       <div className="edge">
-        <label>
-          外觀{" "}
-          <select
-            aria-label={ni[id] + "外觀"}
-            value={s.skin ?? -1}
-            onChange={(e) => patchTile(id, { skin: +e.target.value })}
+        {prefs ? (
+          <label>
+            外觀{" "}
+            <select
+              aria-label={ni[id] + "外觀"}
+              value={s.skin ?? -1}
+              onChange={(e) => patchTile(id, { skin: +e.target.value })}
+            >
+              <option value="-1">沿用收藏設定</option>
+              <option value="0">跟隨最高階</option>
+              {marks.map((m, i) => (
+                <option key={m} disabled={i >= ownedTier(g, id)} value={i + 1}>
+                  MK.{m}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <button
+            className="soft"
+            onClick={() =>
+              patchTile(id, {
+                x: 16,
+                y: 16,
+                width: livingSizes[id][0] * 78 - 6,
+                height: livingSizes[id][1] * 78 - 6,
+              })
+            }
           >
-            <option value="-1">沿用收藏設定</option>
-            <option value="0">跟隨最高階</option>
-            {marks.map((m, i) => (
-              <option key={m} disabled={i >= ownedTier(g, id)} value={i + 1}>
-                MK.{m}
-              </option>
-            ))}
-          </select>
-        </label>
-        <button
-          className="soft"
-          onClick={() =>
-            patchTile(id, {
-              x: 16,
-              y: 16,
-              width: livingSizes[id][0] * 78 - 6,
-              height: livingSizes[id][1] * 78 - 6,
-            })
-          }
-        >
-          復位
-        </button>
+            復位
+          </button>
+        )}
       </div>
       {[
         ["opacity", "不透明度", 25, 100],
         ["width", "寬度", minW, 1000],
         ["height", "高度", minH, 900],
-      ].map(([key, label, min, max]) => (
-        <label key={key}>
-          {label}
-          <input
-            aria-label={label}
-            type="range"
-            min={min}
-            max={max}
-            value={s[key]}
-            onChange={(e) => patchTile(id, { [key]: +e.target.value })}
-          />
-          <output>
-            {s[key]}
-            {key === "opacity" ? "%" : " px"}
-          </output>
-        </label>
-      ))}
+      ]
+        .filter(([key]) => prefs === (key === "opacity"))
+        .map(([key, label, min, max]) => (
+          <label key={key}>
+            {label}
+            <input
+              aria-label={label}
+              type="range"
+              min={min}
+              max={max}
+              value={s[key]}
+              onChange={(e) => patchTile(id, { [key]: +e.target.value })}
+            />
+            <output>
+              {s[key]}
+              {key === "opacity" ? "%" : " px"}
+            </output>
+          </label>
+        ))}
       <div className="edge">
         {[
           ["locked", "鎖定位置"],
           ["pin", "置頂"],
           ["pass", "滑鼠穿透"],
-        ].map(([key, label]) => (
-          <button
-            key={key}
-            className="soft"
-            aria-pressed={!!s[key]}
-            onClick={() => patchTile(id, { [key]: !s[key] })}
-          >
-            {label}
-          </button>
-        ))}
+        ]
+          .filter(([key]) => prefs === (key !== "locked"))
+          .map(([key, label]) => (
+            <button
+              key={key}
+              className="soft"
+              aria-pressed={!!s[key]}
+              onClick={() => patchTile(id, { [key]: !s[key] })}
+            >
+              {label}
+            </button>
+          ))}
       </div>
     </div>
   );
@@ -425,79 +490,92 @@ function SystemOptions() {
     </>
   );
 }
-function DesktopPanel({ g }) {
+function DesktopPanel({ g, prefs = false, open }) {
   useApp();
   const [choice, choose] = k.useState("");
   if (_e.intro) return <ModeIntro />;
   return (
     <>
-      <p>運作模式 · 按一下系統匣圖示可返回</p>
-      <div className="seg">
-        {Object.entries(modes).map(([key, name]) => (
-          <button
-            key={key}
-            aria-pressed={desktopState().mode === key}
-            onClick={() => chooseMode(key)}
-          >
-            {name}
-          </button>
-        ))}
-      </div>
-      <ProfileControls />
-      <div className="editorBar">
-        <button className="dark" onClick={() => editDesktop(!editing)}>
-          {editing ? "完成編輯" : "編輯桌面"}
-        </button>
-        <select
-          aria-label="吸附方式"
-          value={space().snapMode}
-          onChange={(e) => changeSpace({ snapMode: e.target.value })}
-        >
-          <option value="smart">智慧吸附</option>
-          <option value="free">自由定位</option>
-          <option value="grid">網格吸附</option>
-        </select>
-        <button
-          className="soft"
-          disabled={!stackFor(space()).past.length}
-          onClick={() => changeSpace({}, -1)}
-        >
-          復原
-        </button>
-        <button
-          className="soft"
-          disabled={!stackFor(space()).future.length}
-          onClick={() => changeSpace({}, 1)}
-        >
-          重做
-        </button>
-        <button className="soft" onClick={arrangeSpace}>
-          自動排列
-        </button>
-        <button className="soft" onClick={findMissing}>
-          尋回元件
-        </button>
-        <button
-          className="soft"
-          onClick={() => {
-            changeSpace({ checkpoint: snapshotSpace(space()) });
-            toast("已記住工作空間配置");
-          }}
-        >
-          記住配置
-        </button>
-        <button className="soft" onClick={() => changeSpace(space().checkpoint)}>
-          還原配置
-        </button>
-        <button className="soft" onClick={() => tray("recover")}>
-          恢復滑鼠
-        </button>
-      </div>
-      <small>
-        {editing
-          ? "拖中央移動、拖右下角縮放。Alt 暫停吸附，方向鍵微調。完成後恢復鎖定與穿透。"
-          : "拖動上緣把手移動，按住 Alt 暫停吸附。右鍵選單可返回主介面。"}
-      </small>
+      <button className="soft wide" onClick={() => open(prefs ? "desktop" : "desktopSettings")}>
+        {prefs ? "桌面佈局" : "桌面設定"}
+      </button>
+      {prefs && (
+        <>
+          <p>運作模式 · 按一下系統匣圖示可返回</p>
+          <div className="seg">
+            {Object.entries(modes).map(([key, name]) => (
+              <button
+                key={key}
+                aria-pressed={desktopState().mode === key}
+                onClick={() => chooseMode(key)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+          <PowerControls />
+        </>
+      )}
+      {!prefs && (
+        <>
+          {" "}
+          <ProfileControls />
+          <div className="editorBar">
+            <button className="dark" onClick={() => editDesktop(!editing)}>
+              {editing ? "完成編輯" : "編輯桌面"}
+            </button>
+            <select
+              aria-label="吸附方式"
+              value={space().snapMode}
+              onChange={(e) => changeSpace({ snapMode: e.target.value })}
+            >
+              <option value="smart">智慧吸附</option>
+              <option value="free">自由定位</option>
+              <option value="grid">網格吸附</option>
+            </select>
+            <button
+              className="soft"
+              disabled={!stackFor(space()).past.length}
+              onClick={() => changeSpace({}, -1)}
+            >
+              復原
+            </button>
+            <button
+              className="soft"
+              disabled={!stackFor(space()).future.length}
+              onClick={() => changeSpace({}, 1)}
+            >
+              重做
+            </button>
+            <button className="soft" onClick={arrangeSpace}>
+              自動排列
+            </button>
+            <button className="soft" onClick={findMissing}>
+              尋回元件
+            </button>
+            <button
+              className="soft"
+              onClick={() => {
+                changeSpace({ checkpoint: snapshotSpace(space()) });
+                toast("已記住工作空間配置");
+              }}
+            >
+              記住配置
+            </button>
+            <button className="soft" onClick={() => changeSpace(space().checkpoint)}>
+              還原配置
+            </button>
+            <button className="soft" onClick={() => tray("recover")}>
+              恢復滑鼠
+            </button>
+          </div>
+          <small>
+            {editing
+              ? "拖表面移動整組，四點拆出單件，箭頭縮放。Alt 暫停吸附，方向鍵微調。完成後恢復鎖定與穿透。"
+              : "拖表面移動整組，右下四點拆出單件，按住 Alt 暫停吸附。右鍵選單可返回主介面。"}
+          </small>
+        </>
+      )}
       <div className="tileRows">
         {allIds
           .filter((id) => unlocked(id, g))
@@ -512,16 +590,26 @@ function DesktopPanel({ g }) {
                 >
                   {ni[id]} <small>{choice === id ? "−" : "＋"}</small>
                 </button>
-                <Op name={ni[id]} on={space().enabled.includes(id)} click={() => toggleTile(id)} />
+                {!prefs && (
+                  <Op
+                    name={ni[id]}
+                    on={space().enabled.includes(id)}
+                    click={() => toggleTile(id)}
+                  />
+                )}
               </div>
-              {choice === id && <TileOptions id={id} g={g} />}
+              {choice === id && <TileOptions id={id} g={g} prefs={prefs} />}
             </div>
           ))}
       </div>
-      <SystemOptions />
-      <button className="wide soft" onClick={quitDesktop}>
-        儲存並完全結束
-      </button>
+      {prefs && (
+        <>
+          <SystemOptions />
+          <button className="wide soft" onClick={quitDesktop}>
+            儲存並完全結束
+          </button>
+        </>
+      )}
     </>
   );
 }

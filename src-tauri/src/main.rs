@@ -140,6 +140,7 @@ mod desktop {
             .invoke_handler(tauri::generate_handler![
                 shell::gesture,
                 shell::measure_tile,
+                shell::drag_frame,
                 controls::bind_edit,
                 controls::startup,
                 shell::sync_windows,

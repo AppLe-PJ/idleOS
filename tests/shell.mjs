@@ -43,6 +43,13 @@ export async function shell(run, initial) {
         }
         if (cmd === "measure_tile") return data.bounds ?? null;
         if (cmd === "metrics") return { cpu: 14, ram: 37 };
+        if (cmd === "drag_frame") {
+          data.shades = args.shades;
+          for (const { id, ...box } of args.moves) {
+            const tile = data.screen.items.find((item) => item.id === id);
+            if (tile) Object.assign(tile.layout, box);
+          }
+        }
         if (cmd === "sync_windows") {
           data.screen = args;
           await Promise.all(

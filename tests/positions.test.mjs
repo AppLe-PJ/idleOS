@@ -21,19 +21,21 @@ test("smart hysteresis, free, Alt, grid and repeated resizes only affect the tar
     };
     data.bounds = { x: before.x - 4, y: 242, w: 306, h: 306, held: true };
     await event({ kind: "gesture", id: "core", resize: false });
-    await p.locator(".landing i").waitFor();
+    await tick();
+    assert.equal(data.shades[0].x, before.x);
     assert.equal(target().x, 16);
     data.bounds.x = before.x - 10;
     await tick();
-    assert.equal(frame("core").guide.x, 0);
+    assert.equal(data.shades[0].x, before.x);
     data.bounds.x = before.x - 14;
     await tick();
-    assert.equal(frame("core").guide.x, null);
+    assert.equal(data.shades[0].x, before.x - 14);
     data.bounds.held = false;
     await tick();
     assert.equal(target().x, before.x - 14);
-    await drag(before.x + 3, 2);
-    assert.equal(target().x, before.x);
+    // Use the outer edge here. The center of a peer now requests an exchange.
+    await drag(1611, 2);
+    assert.equal(target().x, 1614);
     assert.equal(target().y, 0);
     await drag(before.x + 3, 2, 306, 306, false, true);
     assert.equal(target().x, before.x + 3);
@@ -88,12 +90,13 @@ test("recovery hotkey registration conflict and pass-through rescue", () =>
   shell(async ({ main, data, event, read }) => {
     const tick = () => main.waitForTimeout(230);
     await event({ kind: "tray", action: "edit" });
+    await main.getByRole("button", { name: "桌面設定", exact: true }).click();
     data.failBinding = true;
     await main.getByLabel("返回快捷鍵").selectOption("E");
     await main.getByRole("alert").waitFor();
     await main.locator(".tileRows .row").first().locator("button.spacer").click();
     await main.getByRole("button", { name: "滑鼠穿透", exact: true }).click();
-    await main.getByRole("button", { name: "完成編輯", exact: true }).click();
+    await main.getByTitle("關閉面板").click();
     await tick();
     assert(data.screen.items[0].layout.pass);
     await event({ kind: "dashboard", recover: true });
@@ -117,9 +120,11 @@ test("mixed DPI physical coordinates, unplug, replug, skin and saved growth surv
     const tick = () => main.waitForTimeout(260);
     await event({ kind: "tray", action: "edit" });
     await tick();
+    await main.getByRole("button", { name: "桌面設定", exact: true }).click();
     const form = main.locator(".tileRows button.spacer").filter({ hasText: "小芽" });
     await form.click();
     await main.getByLabel("小芽外觀", { exact: true }).selectOption("1");
+    await event({ kind: "tray", action: "edit" });
     await main.getByLabel("吸附方式").selectOption("free");
     await tick();
     for (const scale of [1, 1.25, 1.5]) {

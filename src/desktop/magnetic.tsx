@@ -70,7 +70,7 @@ function bars() {
         h = Math.round(40 * d.scale);
       const x = crop(Math.min(...rects.map((l) => l.x)), d.left, d.left + d.width - w);
       const y = Math.max(d.top, Math.min(...rects.map((l) => l.y)) - h);
-      const locked = keys.some((key) => tileSpec(key).locked);
+      const locked = !editing && keys.some((key) => tileSpec(key).locked);
       const name = "bar" + id;
       return {
         id: name,
@@ -116,15 +116,13 @@ function GroupBar({ frame }) {
         if (!frame.locked && !e.target.closest("button")) gestureStart(e, false, true);
       }}
     >
-      <span title="移動整組">
-        <svg width="22" height="14" stroke="currentColor">
-          <path d="M2 5H20M2 9H20" />
-        </svg>
-      </span>
       <button aria-pressed={frame.locked} onClick={() => action("lock")}>
         {frame.locked ? "解鎖" : "鎖定"}
       </button>
-      <button onClick={() => action("edit")}>編輯</button>
+      <button title="編輯佈局" onClick={() => action("edit")}>
+        <Xy size={14} />
+        編輯
+      </button>
       <button title="返回主介面" onClick={() => action("home")}>
         <QS size={14} />
         返回
@@ -137,7 +135,7 @@ const intersects = (a, b) =>
 function magnet(id, b, gesture) {
   const d = onScreen(b),
     s = d.scale,
-    radius = 12 * s,
+    radius = 32 * s,
     gap = Math.round(8 * s);
   const base = layoutOf(id, tileSpec(id)),
     peers = tileList()
@@ -165,6 +163,7 @@ function magnet(id, b, gesture) {
         Math.abs(b.y + b.h / 2 - p.y - p.h / 2) < p.h * 0.24,
     );
     if (target) {
+      gesture.snap = null;
       const a = { ...b, x: target.x, y: target.y },
         z = { ...target, x: base.x, y: base.y };
       const blocked =
@@ -173,8 +172,12 @@ function magnet(id, b, gesture) {
         !inside(z) ||
         intersects(a, z) ||
         peers.some((q) => q !== target && (intersects(a, q) || intersects(z, q)));
-      if (blocked) return { guide: guide(base, "空間不足 · 回原位"), tiles: original };
+      if (blocked)
+        return { preview: base, target, guide: guide(base, "空間不足 · 回原位"), tiles: original };
       return {
+        preview: a,
+        target,
+        exchange: z,
         guide: guide(a, "交換 " + ni[target.key], 0, 0),
         tiles: {
           ...original,
@@ -193,12 +196,21 @@ function magnet(id, b, gesture) {
           span = vertical ? "w" : "h";
         for (const edge of [p[axis] - gap - b[side], p[axis] + p[side] + gap]) {
           const distance = Math.abs(edge - b[axis]);
-          if (distance > radius) continue;
+          const sticky =
+            gesture.snap?.key === p.key && gesture.snap.axis === axis && gesture.snap.edge === edge;
+          if (distance > (sticky ? 44 * s : radius)) continue;
           const aligns = [0, 0.5, 1]
             .map((f) => ({ at: Math.round(p[cross] + (p[span] - b[span]) * f), f }))
             .sort((a, z) => Math.abs(a.at - b[cross]) - Math.abs(z.at - b[cross]));
-          const align = aligns[0],
-            near = Math.abs(align.at - b[cross]) <= radius;
+          const align =
+              (sticky &&
+                aligns.find(
+                  (a) => a.at === gesture.snap.at && Math.abs(a.at - b[cross]) <= 44 * s,
+                )) ||
+              aligns[0],
+            near =
+              Math.abs(align.at - b[cross]) <=
+              (sticky && gesture.snap.at === align.at ? 44 * s : radius);
           const r = { ...b, [axis]: edge, [cross]: near ? align.at : b[cross] };
           if (
             !inside(r) ||
@@ -207,12 +219,16 @@ function magnet(id, b, gesture) {
             peers.some((q) => intersects(r, q))
           )
             continue;
-          if (best && best.distance <= distance) continue;
+          if (best && (best.sticky || (!sticky && best.distance <= distance))) continue;
           const line = edge < p[axis] ? b[side] / s : 0,
             other = near ? (align.f * b[span]) / s : null;
           const group = original[p.key].group ?? crypto.randomUUID();
           best = {
             distance,
+            sticky,
+            snap: { key: p.key, axis, edge, at: near ? align.at : null },
+            preview: r,
+            target: p,
             guide: guide(r, "加入 " + ni[p.key], vertical ? other : line, vertical ? line : other),
             tiles: {
               ...original,
@@ -223,10 +239,19 @@ function magnet(id, b, gesture) {
         }
       }
     }
-    if (best) return best;
+    if (best) {
+      gesture.snap = best.snap;
+      return best;
+    }
   }
-  const { pos, guide: preview } = dropPosition(id, b, { ...gesture, free: bypass, detached: true });
-  return { guide: preview, tiles: { ...original, [id]: { ...original[id], ...pos, group: null } } };
+  gesture.snap = null;
+  gesture.detached = space().docked;
+  const { pos, guide: preview } = dropPosition(id, b, gesture);
+  return {
+    preview: layoutOf(id, { ...tileSpec(id), ...pos }),
+    guide: preview,
+    tiles: { ...original, [id]: { ...original[id], ...pos, group: null } },
+  };
 }
 // During group drags only move the other native surfaces. Windows keeps the
 // grabbed one under the cursor until release, then commit one undoable edit.

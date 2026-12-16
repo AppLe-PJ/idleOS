@@ -3,7 +3,8 @@ import test from "node:test";
 import { shell } from "./shell.mjs";
 test("one clock and one writer across two real tile documents, hidden host and silent mode", () =>
   shell(async ({ main, add, event, frame, calls, read, pulse, data }) => {
-    await main.getByTitle("桌面模式").click();
+    await main.getByTitle("設定", { exact: true }).click();
+    await main.getByText("桌面設定", { exact: true }).click();
     await main.getByRole("button", { name: "並行", exact: true }).click();
     const a = await add("core"),
       b = await add("companion");
@@ -47,14 +48,18 @@ test("edit, snap and restore lock, pin and pass-through, then recover and flush 
     const button = (name) => main.getByRole("button", { name, exact: true });
     const tick = () => main.waitForTimeout(200);
     const surface = () => data.screen.items.find((i) => i.id === "core");
-    await main.getByTitle("桌面模式").click();
+    await main.getByTitle("設定", { exact: true }).click();
+    await main.getByText("桌面設定", { exact: true }).click();
     await button("並行").click();
     await tick();
     assert.equal(surface().layout.pin, false);
     const c = await add("core");
     await main.locator(".tileRows .row").first().locator("button.spacer").click();
-    for (const name of ["鎖定位置", "置頂", "滑鼠穿透"]) await button(name).click();
+    for (const name of ["置頂", "滑鼠穿透"]) await button(name).click();
     await main.getByLabel("編輯快捷鍵").selectOption("K");
+    await button("桌面佈局").click();
+    await main.locator(".tileRows .row").first().locator("button.spacer").click();
+    await button("鎖定位置").click();
     await tick();
     assert.equal(surface().layout.pass, true);
     assert.equal(surface().layout.locked, true);
@@ -112,21 +117,26 @@ test("workspace lifecycle, DPI changes, sleep and display recovery", () =>
       scaleFactor,
       workArea: { position: { x, y: 0 }, size: { width: 1920, height: 1040 } },
     });
-    await main.getByTitle("桌面模式").click();
+    await main.getByTitle("設定", { exact: true }).click();
+    await main.getByText("桌面設定", { exact: true }).click();
     await btn("並行").click();
     const sprout = await add("companion");
+    await btn("桌面佈局").click();
     const profile = main.getByLabel("工作空間", { exact: true });
     assert.equal(await profile.locator("option").count(), 6);
     await btn("複製").click();
     await main.getByLabel("配置名稱").fill("Studio");
     await btn("確認複製").click();
+    await btn("桌面設定").click();
     await main.locator(".tileRows button.spacer").filter({ hasText: "小芽" }).click();
     await btn("顯示環境").click();
     await btn("睡眠").click();
     await sprout.locator(".bare .sprout.sleepy").waitFor();
+    await btn("桌面佈局").click();
     await btn("重新命名").click();
     await main.getByLabel("配置名稱").fill("Studio 2");
     await btn("確認重新命名").click();
+    await btn("桌面設定").click();
     await main.getByLabel("效能模式").selectOption("minimal");
     await tick();
     assert.equal(frame("companion").fps, 4);
@@ -134,6 +144,8 @@ test("workspace lifecycle, DPI changes, sleep and display recovery", () =>
     data.monitors = [screenAt("b", -1920, 1.25), screenAt("a", 0, 1)];
     await pulse(6);
     await tick();
+    await btn("桌面佈局").click();
+    await main.locator(".tileRows button.spacer").filter({ hasText: "小芽" }).click();
     await main.getByLabel("顯示器").selectOption("b");
     await tick();
     assert.equal(geometry().w, Math.round(normal * 1.25));
@@ -201,6 +213,8 @@ test("restore desktop profile on restart and keep the host open on a failed exit
   let snapshot;
   await shell(async ({ main, data, event, calls }) => {
     await event({ kind: "tray", action: "edit" });
+    await main.locator(".tileRows .row").first().locator("button.spacer").click();
+    await main.getByRole("button", { name: "桌面設定", exact: true }).click();
     await main.locator(".tileRows .row").first().locator("button.spacer").click();
     await main.getByLabel("不透明度", { exact: true }).fill("65");
     data.bounds = { x: 900, y: 480, w: 332, h: 338 };

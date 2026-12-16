@@ -57,17 +57,41 @@ function Board({ edit: a, open: i, sample: r }) {
     ? Math.max(39, Math.floor(((height * 100) / o.sound.scale - 76 - 7 * E) / 8))
     : 80;
   const rowHeight = Math.min(rowLimit, Math.max(49, Math.round((x + E) / z - E)));
-  function previewGrid(layout, old, item) {
-    v.current?.classList.toggle("invalidDrop", gridBlocked(item, L, z));
+  function previewGrid(layout, old, item, dragging = false) {
+    const plan = gridPlan(L, item, z, dragging);
+    const root = v.current;
+    root.classList.toggle("invalidDrop", !plan);
+    const grid = root.querySelector(".react-grid-layout");
+    const key = JSON.stringify(plan?.swap ?? []);
+    if (grid.dataset.preview === key) return;
+    grid.dataset.preview = key;
+    grid.querySelectorAll(".swapGhost").forEach((el) => el.remove());
+    for (const cell of plan?.swap ?? []) {
+      const ghost = document.createElement("div");
+      ghost.className = "swapGhost";
+      ghost.textContent = "交換 · " + ni[cell.i];
+      const dx = (x + E) / z,
+        dy = (live ? rowHeight : [47, 50, 54][o.sound.density]) + E;
+      Object.assign(ghost.style, {
+        left: cell.x * dx + "px",
+        top: cell.y * dy + "px",
+        width: cell.w * dx - E + "px",
+        height: cell.h * dy - E + "px",
+      });
+      grid.appendChild(ghost);
+    }
   }
-  function settle(layout, old, item) {
+  function settle(layout, old, item, dragging = false) {
+    const plan = gridPlan(L, item, z, dragging);
     v.current?.classList.remove("invalidDrop");
-    if (!item || gridBlocked(item, L, z) || p.locks?.[item.i]) {
+    v.current?.querySelectorAll(".swapGhost").forEach((el) => el.remove());
+    v.current?.querySelector(".react-grid-layout")?.removeAttribute("data-preview");
+    if (!plan) {
       rollback((n) => n + 1);
       toast("位置已占用或鎖定，保留原位", 1500);
       return;
     }
-    const next = cells(L.map((r) => (r.i === item.i ? item : r)));
+    const next = cells(plan.next);
     if (JSON.stringify(next) !== JSON.stringify(cells(L)))
       boardChange({ layouts: { ...(renderedBoards.get(p) ?? p.layouts), [A]: next } });
   }
@@ -125,8 +149,8 @@ function Board({ edit: a, open: i, sample: r }) {
                   cols: z,
                   compactType: null,
                   allowOverlap: true,
-                  onDrag: previewGrid,
-                  onResize: previewGrid,
+                  onDrag: (l, old, item) => previewGrid(l, old, item, true),
+                  onResize: (l, old, item) => previewGrid(l, old, item, false),
                   transformScale: o.sound.scale / 100,
                   rowHeight: live ? rowHeight : [47, 50, 54][o.sound.density],
                   margin: [E, E],
@@ -136,8 +160,8 @@ function Board({ edit: a, open: i, sample: r }) {
                   draggableCancel: "button",
                   isDraggable: a,
                   isResizable: a,
-                  onDragStop: settle,
-                  onResizeStop: settle,
+                  onDragStop: (l, old, item) => settle(l, old, item, true),
+                  onResizeStop: (l, old, item) => settle(l, old, item, false),
                   children: _.map((Q) =>
                     c.jsx(
                       "div",

@@ -7,7 +7,6 @@ function App() {
     [v, x] = k.useState(!1),
     b = a.mode === "desk",
     z = () => {
-      if (isHost) return g("desktop");
       (settings({ mode: b ? "full" : "desk" }), x(!1));
     };
   const request = _e.request;
@@ -104,19 +103,17 @@ function App() {
               onClick: () => changeMode("desktop"),
               children: [c.jsx(QS, {}), c.jsx("span", { children: "前往桌面" })],
             }),
-          c.jsx("button", {
-            className: "mode",
-            onClick: z,
-            title: b ? "回到工作台" : "桌面模式",
-            children: b
-              ? c.jsx(QS, {})
-              : c.jsxs(c.Fragment, {
-                  children: [
-                    c.jsx(_S, {}),
-                    c.jsx("span", { children: native ? "桌面模式" : "精簡預覽" }),
-                  ],
-                }),
-          }),
+          !isHost &&
+            c.jsx("button", {
+              className: "mode",
+              onClick: z,
+              title: b ? "回到工作台" : "桌面模式",
+              children: b
+                ? c.jsx(QS, {})
+                : c.jsxs(c.Fragment, {
+                    children: [c.jsx(_S, {}), c.jsx("span", { children: "精簡預覽" })],
+                  }),
+            }),
           !b &&
             c.jsx("button", {
               className: "audio",
@@ -125,7 +122,7 @@ function App() {
               children: a.sound.mute ? c.jsx(m3, {}) : c.jsx(d3, {}),
             }),
           c.jsx("button", {
-            title: "偏好設定",
+            title: isHost ? "設定" : "偏好設定",
             onClick: () => g("settings"),
             children: c.jsx(n3, { size: 19 }),
           }),
@@ -216,7 +213,12 @@ function App() {
             c.jsxs("div", {
               className: "hint",
               children: [
-                "拖曳標題移動，拉動右下角縮放",
+                "拖曳到另一個元件可交換，拉動右下角縮放",
+                isHost &&
+                  c.jsxs("button", {
+                    onClick: () => g("desktop"),
+                    children: [c.jsx(Xy, { size: 15 }), "桌面佈局"],
+                  }),
                 c.jsxs("button", {
                   onClick: () => g("library"),
                   children: [c.jsx(fs, { size: 15 }), "元件"],

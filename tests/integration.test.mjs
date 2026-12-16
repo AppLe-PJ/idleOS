@@ -279,3 +279,28 @@ test("invalid drops, arrow movement, undo, locks and hiding preserve independent
     await pause();
     assert.deepEqual(await core.boundingBox(), moved);
   }));
+test("Dashboard previews both swapped footprints, commits only A and B and undoes as one edit", () =>
+  visit(path, async (p) => {
+    await p.getByTitle("編輯佈局").click();
+    const boxes = () =>
+      p
+        .locator(".react-grid-item .ex")
+        .evaluateAll((nodes) =>
+          Object.fromEntries(
+            nodes.map((el) => [el.dataset.testid, el.getBoundingClientRect().toJSON()]),
+          ),
+        );
+    const before = await boxes(),
+      a = before.core,
+      b = before.companion;
+    await p.mouse.move(a.x + 21, a.y + 25);
+    await p.mouse.down();
+    await p.mouse.move(b.x + 21, b.y + 25, { steps: 12 });
+    assert.equal(await p.locator(".swapGhost").count(), 2);
+    await p.mouse.up();
+    await p.waitForTimeout(450);
+    assert.deepEqual(await boxes(), { ...before, core: b, companion: a });
+    await p.getByRole("button", { name: "復原", exact: true }).click();
+    await p.waitForTimeout(450);
+    assert.deepEqual(await boxes(), before);
+  }));

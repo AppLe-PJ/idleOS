@@ -80,3 +80,26 @@ function place(a, i = [], r, live = false) {
     }
   return m;
 }
+
+// A swap is a single edit of two origins. Never resolve collisions by packing.
+function gridPlan(layout, item, cols, dragging) {
+  if (!item) return null;
+  const source = layout.find((r) => r.i === item.i);
+  if (!source || source.static) return null;
+  if (!gridBlocked(item, layout, cols))
+    return { next: layout.map((r) => (r === source ? item : r)) };
+  if (!dragging || source.w !== item.w || source.h !== item.h) return null;
+  const peer = layout.find(
+    (r) =>
+      r !== source &&
+      ((item.x === r.x && item.y === r.y) ||
+        (Math.abs(item.x + item.w / 2 - r.x - r.w / 2) < r.w / 2 &&
+          Math.abs(item.y + item.h / 2 - r.y - r.h / 2) < r.h / 2)),
+  );
+  if (!peer || peer.static) return null;
+  const a = { ...source, x: peer.x, y: peer.y },
+    b = { ...peer, x: source.x, y: source.y };
+  const next = layout.map((r) => (r === source ? a : r === peer ? b : r));
+  if (gridBlocked(a, next, cols) || gridBlocked(b, next, cols)) return null;
+  return { next, swap: [a, b] };
+}

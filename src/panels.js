@@ -1,6 +1,7 @@
 const Tp = {
   ...ds,
-  desktop: "桌面元件",
+  desktop: "桌面佈局",
+  desktopSettings: "桌面設定",
   skins: "外觀收藏",
   reconstruction: "系統重構",
   control: "生產調度",
@@ -25,12 +26,12 @@ function Panels({ panel: a, close: i, open: r }) {
         () => {
           v.close();
           if (a === "desktop" && editing) editDesktop(false);
-          if (a === "desktop" && _e.intro) Ca({ intro: null });
+          if (a === "desktopSettings" && _e.intro) Ca({ intro: null });
         }
       );
     }, []),
     c.jsx("dialog", {
-      className: "modal-" + a,
+      className: "modal-" + (a === "desktopSettings" ? "desktop" : a),
       "aria-label": Tp[a],
       ref: o,
       onCancel: i,
@@ -50,7 +51,9 @@ function Panels({ panel: a, close: i, open: r }) {
               }),
             ],
           }),
-          isHost && a === "desktop" && c.jsx(DesktopPanel, { g: m }),
+          isHost &&
+            a.startsWith("desktop") &&
+            c.jsx(DesktopPanel, { g: m, prefs: a === "desktopSettings", open: r }),
           a in ds && c.jsx(Utilities, { panel: a, open: r, close: i }),
           a === "library" &&
             c.jsxs(c.Fragment, {
@@ -185,9 +188,9 @@ function Panels({ panel: a, close: i, open: r }) {
                     v,
                   );
                 }),
-                c.jsx("p", { children: "效能模式" }),
+                !isHost && c.jsx("p", { children: "效能模式" }),
                 isHost
-                  ? c.jsx(PowerControls, {})
+                  ? null
                   : ["normal", "eco", "gaming"].map((v, x) =>
                       c.jsxs(
                         "button",
@@ -219,8 +222,8 @@ function Panels({ panel: a, close: i, open: r }) {
                 isHost
                   ? c.jsx("button", {
                       className: "row",
-                      onClick: () => r("desktop"),
-                      children: "獨立桌面元件與系統匣設定",
+                      onClick: () => r("desktopSettings"),
+                      children: "桌面設定",
                     })
                   : c.jsxs("div", {
                       className: "row",
@@ -269,7 +272,7 @@ function Panels({ panel: a, close: i, open: r }) {
                 }),
                 c.jsxs("p", {
                   children: [
-                    "IDLE.OS v0.4.2 · ",
+                    "IDLE.OS v0.4.3 · ",
                     native ? "Windows" : "網頁版不支援系統取樣與視窗置頂",
                   ],
                 }),

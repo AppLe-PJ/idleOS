@@ -8,25 +8,29 @@ const budgets = {
 };
 const budget = () => budgets[space().performance] ?? budgets.balanced;
 let pacing = 60;
+const naturalEasing = new WeakMap();
 function pace(animation) {
   const effect = animation.effect;
   if (!effect || pacing === 60 || !pacing) return;
   const t = effect.getTiming();
+  if (!naturalEasing.has(effect)) naturalEasing.set(effect, t.easing);
   if (typeof t.duration === "number" && t.duration > 0)
     effect.updateTiming({
       easing: "steps(" + Math.max(1, Math.round((t.duration * pacing) / 1000)) + ")",
     });
 }
 function onMotion(e) {
-  for (const a of e.target.getAnimations()) pace(a);
+  if (pacing && pacing !== 60) for (const a of e.target.getAnimations()) pace(a);
 }
 function paceWindow(fps) {
   if (fps === pacing) return;
   pacing = fps;
   document.documentElement.classList.toggle("still", !fps);
   for (const a of document.getAnimations()) {
-    if (fps === 60) a.effect?.updateTiming({ easing: "linear" });
-    else pace(a);
+    if (fps === 60) {
+      if (naturalEasing.has(a.effect))
+        a.effect.updateTiming({ easing: naturalEasing.get(a.effect) });
+    } else pace(a);
   }
 }
 function watchMotion() {

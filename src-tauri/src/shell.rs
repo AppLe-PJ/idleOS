@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::{sync::Mutex, time::Duration};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{
-    menu::{Menu, MenuItem},
+    menu::{Menu, MenuItem, Submenu},
     PhysicalPosition, PhysicalSize,
 };
 use tauri::{
@@ -184,10 +184,51 @@ pub async fn gesture(
     if !unlocked {
         return Err("Locked".into());
     }
+    // A hidden host WebView may throttle timers to 1 Hz. Sample the moving HWND
+    // only during a gesture and send changed bounds, including the final release.
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static SEQUENCE: AtomicU64 = AtomicU64::new(0);
+    let token = SEQUENCE.fetch_add(1, Ordering::Relaxed) + 1;
+    let id = window.label().trim_start_matches("tile-").to_owned();
+    let hwnd = window.hwnd().map_err(|e| e.to_string())?.0 as usize;
     host(
         app,
-        json!({"kind":"gesture","id":window.label().trim_start_matches("tile-"),"resize":resize,"free":free.unwrap_or(false),"group":group.unwrap_or(false)}),
+        json!({"kind":"gesture","id":id,"resize":resize,"free":free.unwrap_or(false),"group":group.unwrap_or(false),"token":token}),
     );
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        use windows_sys::Win32::{
+            Foundation::RECT,
+            UI::{
+                Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_MENU},
+                WindowsAndMessaging::GetWindowRect,
+            },
+        };
+        let mut last = None;
+        loop {
+            std::thread::sleep(Duration::from_millis(15));
+            let mut rect = RECT::default();
+            // The application owns this HWND. Only inspect the drag modifiers.
+            let (valid, held, alt) = unsafe {
+                (
+                    GetWindowRect(hwnd as _, &mut rect) != 0,
+                    GetAsyncKeyState(VK_LBUTTON as i32) < 0,
+                    GetAsyncKeyState(VK_MENU as i32) < 0,
+                )
+            };
+            let next = (rect.left, rect.top, rect.right, rect.bottom, alt);
+            if !valid || !held || last != Some(next) {
+                last = Some(next);
+                host(
+                    &handle,
+                    json!({"kind":"motion","token":token,"id":id,"bounds":{"x":rect.left,"y":rect.top,"w":rect.right-rect.left,"h":rect.bottom-rect.top,"held":valid&&held,"alt":alt}}),
+                );
+            }
+            if !valid || !held {
+                break;
+            }
+        }
+    });
     let w = window;
     if resize {
         w.start_resize_dragging(tauri_runtime::ResizeDirection::SouthEast)
@@ -243,23 +284,26 @@ pub fn close(window: &tauri::Window, event: &WindowEvent) {
 pub fn install(app: &tauri::App) -> tauri::Result<()> {
     app.manage(Broker(Mutex::new(true), Mutex::default()));
     let menu = Menu::new(app)?;
+    let entry = |id: &str, name: &str| MenuItem::with_id(app, id, name, true, None::<&str>);
+    menu.append(&entry("main", "開啟主介面")?)?;
+    menu.append(&entry("toggle", "顯示／隱藏桌面")?)?;
+    let spaces = Submenu::new(app, "工作空間", true)?;
+    spaces.append(&entry("space", "管理工作空間")?)?;
+    spaces.append(&entry("next", "下一個工作空間")?)?;
+    menu.append(&spaces)?;
+    menu.append(&entry("settings", "設定")?)?;
+    let advanced = Submenu::new(app, "進階操作", true)?;
     for (id, name) in [
-        ("main", "開啟主介面"),
+        ("edit", "編輯佈局"),
         ("hub", "找回浮動控制器"),
-        ("show", "顯示已配置的元件"),
-        ("hide", "隱藏所有元件"),
-        ("edit", "桌面編輯"),
         ("recover", "恢復滑鼠操作"),
-        ("space", "管理工作空間"),
-        ("next", "下一個工作空間"),
         ("gaming", "Gaming · 隱藏並繼續生產"),
-        ("performance", "效能模式"),
         ("pause", "暫停／恢復動畫"),
-        ("settings", "偏好設定"),
-        ("quit", "完全結束"),
     ] {
-        menu.append(&MenuItem::with_id(app, id, name, true, None::<&str>)?)?;
+        advanced.append(&entry(id, name)?)?;
     }
+    menu.append(&advanced)?;
+    menu.append(&entry("quit", "完全結束")?)?;
     TrayIconBuilder::with_id("idle")
         .icon(app.default_window_icon().expect("app icon").clone())
         .tooltip("IDLE.OS")
@@ -300,4 +344,99 @@ pub fn install(app: &tauri::App) -> tauri::Result<()> {
         host(&handle, json!({"kind":"pulse"}));
     });
     Ok(())
+}
+
+// Geometry-only IPC. These small layered Win32 surfaces have no WebView, focus,
+// hit testing or taskbar entry. Their bounds are physical desktop coordinates.
+#[derive(Deserialize)]
+pub struct MoveTile {
+    id: String,
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+}
+#[derive(Deserialize)]
+pub struct Shade {
+    x: i32,
+    y: i32,
+    w: i32,
+    h: i32,
+    alpha: u8,
+}
+#[tauri::command]
+pub fn drag_frame(window: Window, moves: Vec<MoveTile>, shades: Vec<Shade>) -> Result<(), String> {
+    owner(&window)?;
+    if moves.len() > 45 || shades.len() > 12 {
+        return Err("Invalid drag".into());
+    }
+    let app = window.app_handle().clone();
+    window
+        .run_on_main_thread(move || draw_frame(app, moves, shades))
+        .map_err(|e| e.to_string())
+}
+fn draw_frame(app: AppHandle, moves: Vec<MoveTile>, shades: Vec<Shade>) {
+    use std::cell::RefCell;
+    use std::ptr::null_mut;
+    use windows_sys::Win32::UI::WindowsAndMessaging::*;
+    thread_local! {static LAYERS:RefCell<Vec<windows_sys::Win32::Foundation::HWND>>=const{RefCell::new(Vec::new())};}
+    for m in moves {
+        if let Some(w) = app.get_webview_window(&format!("tile-{}", m.id)) {
+            if let Ok(hwnd) = w.hwnd() {
+                // No activation or z-order changes for the follower windows.
+                unsafe {
+                    SetWindowPos(
+                        hwnd.0 as _,
+                        null_mut(),
+                        m.x,
+                        m.y,
+                        m.w,
+                        m.h,
+                        SWP_NOACTIVATE | SWP_NOZORDER,
+                    );
+                }
+            }
+        }
+    }
+    LAYERS.with(|pool| {
+        let mut pool = pool.borrow_mut();
+        // All overlay handles are created, reused and destroyed by the UI thread.
+        unsafe {
+            while pool.len() > shades.len() {
+                DestroyWindow(pool.pop().unwrap());
+            }
+            for (i, r) in shades.iter().enumerate() {
+                if i == pool.len() {
+                    let h = CreateWindowExW(
+                        WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE,
+                        windows_sys::w!("STATIC"),
+                        std::ptr::null(),
+                        WS_POPUP | 4, /* SS_BLACKRECT */
+                        0,
+                        0,
+                        1,
+                        1,
+                        null_mut(),
+                        null_mut(),
+                        null_mut(),
+                        std::ptr::null(),
+                    );
+                    if h.is_null() {
+                        break;
+                    }
+                    pool.push(h);
+                }
+                SetLayeredWindowAttributes(pool[i], 0, r.alpha, LWA_ALPHA);
+                SetWindowPos(
+                    pool[i],
+                    HWND_TOPMOST,
+                    r.x,
+                    r.y,
+                    r.w,
+                    r.h,
+                    SWP_NOACTIVATE | SWP_SHOWWINDOW,
+                );
+            }
+        }
+    });
 }

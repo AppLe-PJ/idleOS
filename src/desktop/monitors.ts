@@ -91,7 +91,7 @@ function forceLayout() {
   Ca({});
 }
 // The OS owns the drag and pointer offset. Compute a single candidate in
-// physical pixels; markers on the moving window preview the eventual drop.
+// physical pixels. Independent, non-interactive layers mark the drop.
 function snapAxis(origin, length, limit, scale, peers, mode, last, resize) {
   const base = resize ? origin + length : origin;
   const result = (offset, line = null) => ({ offset, line });

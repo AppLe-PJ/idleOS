@@ -66,7 +66,8 @@ test("packaged desktop entry uses only local assets and handles native responses
     await page.getByText("系統磁碟", { exact: true }).click();
     await page.getByText("系統磁碟可用 1.0 / 4.0").waitFor();
     await page.keyboard.press("Escape");
-    await page.getByTitle("桌面模式").click();
+    await page.getByTitle("設定", { exact: true }).click();
+    await page.getByText("桌面設定", { exact: true }).click();
     await page.getByRole("button", { name: "並行", exact: true }).click();
     await page.waitForFunction(() => window.calls.includes("sync_windows"));
     const calls = await page.evaluate(() => window.calls);
