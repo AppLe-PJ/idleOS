@@ -25,6 +25,7 @@ function Panels({ panel: a, close: i, open: r }) {
         () => {
           v.close();
           if (a === "desktop" && editing) editDesktop(false);
+ if(a==="desktop"&&_e.intro)Ca({intro:null});
         }
       );
     }, []),

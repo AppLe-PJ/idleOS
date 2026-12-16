@@ -47,6 +47,8 @@ struct Layout {
     pin: bool,
     pass: bool,
     locked: bool,
+    #[serde(default)]
+    revision: u64,
 }
 #[derive(Deserialize)]
 pub struct Surface {
@@ -127,7 +129,7 @@ pub async fn sync_windows(
     visible: bool,
 ) -> Result<(), String> {
     owner(&window)?;
-    if items.len() > 22
+    if items.len() > 23
         || items.iter().any(|s| {
             s.id.is_empty()
                 || s.id.len() > 16
@@ -162,7 +164,11 @@ pub fn finish(window: Window) -> Result<(), String> {
     Ok(())
 }
 #[tauri::command]
-pub async fn gesture(window: tauri::Window, resize: bool) -> Result<(), String> {
+pub async fn gesture(
+    window: tauri::Window,
+    resize: bool,
+    free: Option<bool>,
+) -> Result<(), String> {
     let app = window.app_handle();
     let unlocked = app
         .state::<Broker>()
@@ -174,6 +180,10 @@ pub async fn gesture(window: tauri::Window, resize: bool) -> Result<(), String> 
     if !unlocked {
         return Err("Locked".into());
     }
+    host(
+        app,
+        json!({"kind":"gesture","id":window.label().trim_start_matches("tile-"),"resize":resize,"free":free.unwrap_or(false)}),
+    );
     let w = window;
     if resize {
         w.start_resize_dragging(tauri_runtime::ResizeDirection::SouthEast)
@@ -183,7 +193,11 @@ pub async fn gesture(window: tauri::Window, resize: bool) -> Result<(), String> 
     .map_err(|e| e.to_string())
 }
 #[tauri::command]
-pub async fn measure_tile(window: Window, id: String) -> Result<Value, String> {
+pub async fn measure_tile(
+    window: Window,
+    id: String,
+    dragging: Option<bool>,
+) -> Result<Value, String> {
     owner(&window)?;
     let w = window
         .app_handle()
@@ -191,7 +205,13 @@ pub async fn measure_tile(window: Window, id: String) -> Result<Value, String> {
         .ok_or("No tile")?;
     let p = w.outer_position().map_err(|e| e.to_string())?;
     let s = w.inner_size().map_err(|e| e.to_string())?;
-    Ok(json!({"x":p.x,"y":p.y,"w":s.width,"h":s.height}))
+    // Only sample the mouse button and Alt during a user-initiated move.
+    // No hooks, character input or activity tracking.
+    use windows_sys::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON, VK_MENU};
+    let down = |key: u16| dragging.unwrap_or(false) && unsafe { GetAsyncKeyState(key as i32) < 0 };
+    Ok(
+        json!({"x":p.x,"y":p.y,"w":s.width,"h":s.height,"held":down(VK_LBUTTON),"alt":down(VK_MENU)}),
+    )
 }
 pub fn close(window: &tauri::Window, event: &WindowEvent) {
     if matches!(event, WindowEvent::Moved(_) | WindowEvent::Resized(_)) {
@@ -212,6 +232,7 @@ pub fn install(app: &tauri::App) -> tauri::Result<()> {
     let menu = Menu::new(app)?;
     for (id, name) in [
         ("main", "開啟主介面"),
+        ("hub", "找回浮動控制器"),
         ("show", "顯示已配置的元件"),
         ("hide", "隱藏所有元件"),
         ("edit", "桌面編輯"),

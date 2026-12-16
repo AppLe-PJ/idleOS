@@ -19,6 +19,7 @@ function patchTile(id, patch) {
   changeSpace({ tiles: { ...tiles, [id]: { ...tiles[id], ...patch } } });
 }
 function dimensions(id) {
+  if(id==="hub")return {minW:56,minH:56}
   const [w, h, mw = w, mh = h] = livingSizes[id];
   return { minW: mw * 68 - 2, minH: mh * 68 - 2 };
 }
@@ -50,13 +51,16 @@ function desktopPreference(patch) {
   Ca({ save: { ..._e.save, os: { ..._e.save.os, ...patch } } });
   saveNow();
 }
-async function bindEdit(key, initial = false) {
+async function bindEdit(key, initial = false,home=false) {
+ const errorKey=home?"homeError":"bindingError"
   try {
-    await W("bind_edit", { key });
-    if (!initial) desktopPreference({ key });
-    Ca({ bindingError: "" });
+    await W("bind_edit", { key,home });
+    if (!initial) desktopPreference(home?{homeKey:key}:{key});
+    Ca({ [errorKey]: "" });
   } catch {
-    Ca({ bindingError: "快捷鍵註冊失敗，請改選其他鍵。仍可從系統匣恢復操作。" });
+    const message=(home?"返回":"編輯")+"快捷鍵註冊失敗，請改選其他鍵。仍可從系統匣恢復操作。"
+    Ca({[errorKey]:message})
+    if(!initial)toast(message)
   }
 }
 function editDesktop(on) {
@@ -73,6 +77,8 @@ function editDesktop(on) {
 }
 function tray(action) {
   switch (action) {
+    case "hub":
+      expanded=false;changeDesktop({hideCenter:false,center:{}});changeMode("desktop");break
     case "hide":
       changeMode(hasMain() ? "dashboard" : "silent");
       break;
@@ -250,7 +256,7 @@ function TileOptions({ id, g }) {
   );
 }
 function SystemOptions() {
-  const { save, startup, bindingError } = useApp();
+  const { save, startup, bindingError,homeError } = useApp();
   return (
     <>
       <div className="row">
@@ -269,6 +275,10 @@ function SystemOptions() {
         </select>
       </div>
       {bindingError && <p role="alert">{bindingError}</p>}
+      <div className="row"><b className="spacer">返回主介面</b><select aria-label="返回快捷鍵" value={save.os.homeKey} onChange={e=>bindEdit(e.target.value,false,true)}>
+      <option value="">停用</option>{Array.from("ABCDEFGHIJKLMNOPQRSTUVWXYZ",key=><option key={key} value={key}>Ctrl + Alt + {key}</option>)}</select></div>
+      {homeError&&<p role="alert">{homeError}</p>}
+      <div className="row"><b className="spacer">桌面浮動控制器</b><Op name="顯示控制器" on={!desktopState().hideCenter} click={()=>changeDesktop({hideCenter:!desktopState().hideCenter})}/></div>
       <div className="row">
         <b className="spacer">關閉主介面時</b>
         <select
@@ -300,6 +310,7 @@ function SystemOptions() {
 function DesktopPanel({ g }) {
   useApp();
   const [choice, choose] = k.useState("");
+  if(_e.intro)return <ModeIntro/>
   return (
     <>
       <p>運作模式 · 按一下系統匣圖示可返回</p>
@@ -308,7 +319,7 @@ function DesktopPanel({ g }) {
           <button
             key={key}
             aria-pressed={desktopState().mode === key}
-            onClick={() => changeMode(key)}
+            onClick={() => chooseMode(key)}
           >
             {name}
           </button>

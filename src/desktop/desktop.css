@@ -202,3 +202,143 @@ html.tileRoot,
   background: #90ceb580;
   outline: 2px dashed #578c83;
 }
+.controlHub,
+.widgetMenu,
+.modeIntro {
+  font-size: 14px;
+  color: #263746;
+  background: #fffffff5;
+  border: 1px solid #25496b1c;
+  border-radius: 22px;
+  padding: 12px;
+  box-shadow: 0 3px 8px #25496b12;
+}
+.controlHub {
+  margin: 3px;
+  width: calc(100% - 6px);
+  height: calc(100% - 6px);
+  transition: opacity 0.25s;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  user-select: none;
+}
+.controlHub:not(.expanded) {
+  padding: 0 3px;
+  border-radius: 18px;
+  align-items: center;
+  justify-content: center;
+}
+.controlHub.fade:not(:hover):not(:focus-within) {
+  opacity: 0.36;
+  transition-delay: 2s;
+}
+.controlHub button,
+.widgetMenu button {
+  padding: 0;
+  font: inherit;
+  border-radius: 11px;
+  background: transparent;
+  min-width: 0;
+}
+.controlHub button:hover,
+.widgetMenu button:hover {
+  background: #e7f3ef;
+}
+.controlHub header,
+.controlHub label,
+.controlHub footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+}
+.controlHub strong {
+  flex: 1;
+  text-align: left;
+  margin-left: 8px;
+}
+.controlHub .logoKey img {
+  width: 30px;
+  height: 30px;
+}
+.controlHub .grabHub {
+  cursor: grab;
+  color: #8f9da9;
+  height: 34px;
+}
+.controlHub.expanded .grabHub {
+  width: 48px;
+}
+.controlHub.expanded button,
+.widgetMenu button {
+  height: 34px;
+}
+.controlHub .homeKey,
+.controlHub .homeKey:hover {
+  background: #25323c;
+  color: white;
+}
+.hubActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.hubActions button,
+.controlHub footer button {
+  background: #f2f6f8;
+  font-size: 13px;
+}
+.controlHub footer button {
+  width: 31%;
+}
+.controlHub button[aria-pressed="true"] {
+  color: #19765c;
+  background: #deefe9;
+}
+.controlHub select {
+  width: 139px;
+  padding: 5px;
+  background: white;
+  border: 1px solid #dce5eb;
+  color: inherit;
+  border-radius: 9px;
+}
+.modeIntro {
+  margin: 15px 0;
+}
+.widgetMenu {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  overflow: auto;
+  padding: 3px;
+}
+@container (max-height:113px) {
+  .widgetMenu {
+    align-content: start;
+    border-radius: 9px;
+  }
+  .widgetMenu button {
+    font-size: 12px;
+    line-height: 1.2;
+  }
+}
+.controlHub header,
+.controlHub footer {
+  position: static;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.controlHub header strong {
+  font-size: 16px;
+  letter-spacing: -0.4px;
+}
+.controlHub footer button {
+  color: #455569;
+}

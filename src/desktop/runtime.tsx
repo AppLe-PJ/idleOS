@@ -42,6 +42,7 @@ function changeDesktop(patch) {
 function changeMode(mode: RunMode) {
   if (mode in modes) {
     if (mode !== "hybrid") editing = false;
+    if(mode!=="desktop")expanded=false;
     changeDesktop({ mode });
   }
 }
@@ -76,12 +77,16 @@ function requestTile(body) {
   return W("widget_input", { body: { ...body, epoch: currentFrame?.epoch } });
 }
 function acceptInput(id, body) {
-  if (!tileList().includes(id) || !body) return;
+  if (!body)return;
+  if(id==="hub"&&showCenter())return hubInput(body)
+  if (!tileList().includes(id))return
   if (body.kind === "ready") {
     scheduleSync();
     return;
   }
   if (body.epoch !== generation) return;
+  if(body.kind==="home")return home()
+  if(body.kind==="edit")return editDesktop(true)
   if (body.kind === "hide" && editing) {
     toggleTile(id);
     return;
@@ -178,11 +183,12 @@ async function publish() {
           },
         };
       });
+      if(showCenter())items.push(hubSurface());
       tileEffects.clear();
-      if (!ids.length && visible === lastVisible && !previousCount) continue;
+      if (!items.length && visible === lastVisible && !previousCount) continue;
       await W("sync_windows", { items, visible });
       lastVisible = visible;
-      previousCount = ids.length;
+      previousCount = items.length;
     }
   } catch (e) {
     pending = false;
@@ -260,7 +266,7 @@ function receiveHost(event) {
       acceptInput(event.id, event.body);
       break;
     case "dashboard":
-      present();
+      home();
       break;
     case "close":
       if (event.label === "main" && _e.save.os.quit) {
@@ -268,14 +274,16 @@ function receiveHost(event) {
         return;
       }
       if (event.label === "main") changeMode(hasMain() && hasTiles() ? "desktop" : "silent");
+      else if(event.label==="tile-hub") changeDesktop({hideCenter:true});
       else if (tileList().includes(event.label.slice(5))) toggleTile(event.label.slice(5));
   }
 }
 async function startHost() {
-  _e.save.os = { key: "E", quit: false, ..._e.save.os };
+  _e.save.os = { key: "E", homeKey:"I",quit: false, ..._e.save.os };
   watchMotion();
   deskScreens = normalizeScreens(await rx().catch(() => []));
-  bindEdit(_e.save.os.key, true);
+  await bindEdit(_e.save.os.key, true);
+  await bindEdit(_e.save.os.homeKey,true,true);
   W("startup", { enabled: null })
     .then((startup) => Ca({ startup }))
     .catch(() => {});
@@ -285,6 +293,10 @@ async function startHost() {
   _e.save.power = "normal";
   Ca({ metrics: sd });
   lastSave = Date.now();
+  if(_e.homeError||_e.bindingError){
+    desktopState().mode="dashboard"
+    Ca({request:{panel:"desktop"}})
+  }
   window.__idleReceive = receiveHost;
   bx(scheduleSync);
   scheduleSync();
@@ -296,6 +308,12 @@ function startTile(root) {
   document.addEventListener("click", clicks);
   window.__idleReceive = (frame) => {
     if (frame.id !== tileId) return;
+    if(tileId==="hub"){
+      const same=JSON.stringify(currentFrame)===JSON.stringify(frame)
+      currentFrame=frame
+      if(!same)root.render(<Hub frame={frame}/>)
+      return
+    }
     paceWindow(frame.fps);
     currentFrame = frame;
     if (["task", "note", "sorter", "launcher", "recycler", "monitor"].includes(tileId)) {
@@ -361,6 +379,7 @@ function Tile({ frame }) {
           />
         </div>
         {frame.editing && <Grip id={id} />}
+        <TileMenu frame={frame}/>
       </article>
     </div>
   );

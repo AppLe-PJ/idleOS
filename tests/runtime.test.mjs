@@ -206,6 +206,7 @@ test("restore desktop profile on restart and keep the host open on a failed exit
     await event({ kind: "bounds", id: "core" });
     await main.waitForTimeout(500);
     await main.getByRole("button", { name: "桌面", exact: true }).click();
+    await main.getByText("進入桌面",{exact:true}).click()
     await main.waitForTimeout(300);
     data.failSave = true;
     await event({ kind: "tray", action: "quit" });

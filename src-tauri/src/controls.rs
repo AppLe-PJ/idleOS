@@ -13,12 +13,13 @@ use windows_sys::Win32::{
     UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*},
 };
 #[derive(Default)]
-pub struct Shortcut(Mutex<Option<(u32, u32)>>);
+pub struct Shortcut(Mutex<Option<(u32, u32)>>, Mutex<Option<(u32, u32)>>);
 #[tauri::command]
 pub async fn bind_edit(
     window: WebviewWindow,
     state: State<'_, Shortcut>,
     key: String,
+    home: Option<bool>,
 ) -> Result<(), String> {
     owner(&window)?;
     let code = if key.is_empty() {
@@ -28,7 +29,10 @@ pub async fn bind_edit(
     } else {
         return Err("Invalid key".into());
     };
-    let mut old = state.0.lock().map_err(|_| "busy")?;
+    let home = home.unwrap_or(false);
+    let mut old = (if home { &state.1 } else { &state.0 })
+        .lock()
+        .map_err(|_| "busy")?;
     if old.is_some_and(|(_, v)| v == code) {
         return Ok(());
     }
@@ -48,7 +52,11 @@ pub async fn bind_edit(
                 let _ = tx.send(GetCurrentThreadId());
                 while GetMessageW(&mut message, null_mut(), 0, 0) > 0 {
                     if message.message == WM_HOTKEY {
-                        host(&app, json!({"kind":"tray","action":"edit"}));
+                        if home {
+                            crate::shell::dashboard(&app);
+                        } else {
+                            host(&app, json!({"kind":"tray","action":"edit"}));
+                        }
                     }
                 }
                 UnregisterHotKey(null_mut(), 1);
